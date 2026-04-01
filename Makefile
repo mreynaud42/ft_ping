@@ -2,7 +2,9 @@
 # -------------------------------     HEAD     ------------------------------- #
 # -------------------------------   preamble   ------------------------------- #
 NAME		= ft_ping
+
 DIR_BUILD	= .build/
+DIR_INC		= include/
 
 RM_FLAGS	= -rf
 RM			= rm $(RM_FLAGS)
@@ -10,12 +12,14 @@ RM			= rm $(RM_FLAGS)
 AR_FLAGS	= -crs
 AR			= ar $(AR_FLAGS)
 
-MKDIR		= mkdir -p $(shell dirname $@)
+MKDIR		= mkdir -p $(dir $@)
 ECHO		= echo
 
 GCC_GDBF	= -g3
-GCC_FLAGS	= -Wall -Werror -Wextra
-GCC			= gcc $(GCC_FLAGS) $(GCC_GDBF)
+GCC_INCF	= -I $(DIR_INC)
+GCC_DEPF	= -MMD -MP
+GCC_ERRF	= -Wall -Werror -Wextra
+GCC			= gcc $(GCC_ERRF) $(GCC_DEPF) $(GCC_INCF) $(GCC_GDBF)
 
 # -------------------------------    source    ------------------------------- #
 include src.mk
@@ -30,8 +34,11 @@ MSG_RULE	= $(ECHO) "$(MSG_OK) $(NAME) => Rule: $@"
 MSG_OBJECT	= $(ECHO) "$(basename $(notdir $@))"
 MSG_OBJECTS	= $(ECHO) "$(MSG_OK) compilation object"
 
-# ----------------------------------  obj  ---------------------------------- #
+# -------------------------------  obj & dep  ------------------------------- #
 OBJ		= $(addprefix $(DIR_BUILD), $(addsuffix .o, $(SRCS)))
+DEP		= $(OBJ:.o=.d)
+
+-include $(DEP)
 
 # -------------------------------    RULES    ------------------------------- #
 # -------------------------------     all     ------------------------------- #
@@ -40,18 +47,16 @@ OBJ		= $(addprefix $(DIR_BUILD), $(addsuffix .o, $(SRCS)))
 all		: $(NAME)
 
 # -------------------------------   ft_ping   ------------------------------- #
-$(NAME)	: $(NAME_LIB)
-
-$(NAME_LIB) : $(OBJ)
+$(NAME)	: $(OBJ)
 	@$(MSG_OBJECTS)
-	$(AR) $(NAME_LIB) $(OBJ)
+	$(GCC) $^ -o $@
 	@$(MSG_RULE)
 
 
 # -------------------------------    object    ------------------------------- #
-$(DIR_BUILD)%.o : $(DIR_SRC)%.s
+$(DIR_BUILD)%.o : $(DIR_SRC)%.c
 	@$(MKDIR)
-	$(ASM) $< -o $@
+	$(GCC) -c $< -o $@
 
 # -------------------------------    clean    ------------------------------- #
 .PHONY	: clean
@@ -62,7 +67,7 @@ clean	:
 # -------------------------------    fclean    ------------------------------- #
 .PHONY	: fclean
 fclean	: clean
-	@$(RM) $(NAME_LIB)
+	@$(RM) $(NAME)
 	@$(MSG_RULE)
 
 # -------------------------------      re      ------------------------------- #
