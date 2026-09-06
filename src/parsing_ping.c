@@ -37,24 +37,23 @@ void print_help()
 	printf("\t-v, --verbose \t verbose output\n");
 }
 
-void parsing_ping(int argc, char *argv[])
+void parsing_ping(int argc, char *argv[], t_ping_opts *opts)
 {
 	if (argc < 2) {
 		print_error(E_MISS_HOST);
-	}
-
-	t_ping_opts opts;
-	findopt(argc, argv, &opts);
-
-	if (opts.error) {
-		printf("bad_opt: %s\n", opts.bad_opt);
-		print_error(E_INVALID_OPT, opts.bad_opt);
 		return ;
 	}
-	else if (opts.flags & FLAG_HELP) {
+
+	findopt(argc, argv, opts);
+
+	if (opts->error) {
+		printf("bad_opt: %s\n", opts->bad_opt);
+		print_error(E_INVALID_OPT, opts->bad_opt);
+		return ;
+	}
+	else if (opts->flags & FLAG_HELP) {
 		print_help();
-	} else if (opts.flags & FLAG_USAGE) {
+	} else if (opts->flags & FLAG_USAGE) {
 		print_usage();
 	}
-	return ;
 }

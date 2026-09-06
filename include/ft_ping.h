@@ -23,7 +23,7 @@ typedef struct s_ping_opts
 	char	*bad_opt;
 }	t_ping_opts;
 
-void	parsing_ping(int argc, char *argv[]);
+void	parsing_ping(int argc, char *argv[], t_ping_opts *opts);
 void	findopt(int argc, char *argv[], t_ping_opts *opts);
 
 #endif

@@ -3,7 +3,9 @@
 
 int main(int argc, char *argv[])
 {
-	parsing_ping(argc, argv);
+	t_ping_opts opts;
+
+	parsing_ping(argc, argv, &opts);
 
 	return (0);
 }
