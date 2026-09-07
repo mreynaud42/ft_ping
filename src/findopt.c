@@ -28,8 +28,7 @@ static int	match_long_opt(const char *arg, t_ping_opts *opts)
 		}
 		i++;
 	}
-	opts->error = 1;
-	opts->bad_opt = (char *)arg;
+	opts->error = ERR_UNKNOWN_OPT;
 	return (-1);
 }
 
@@ -53,7 +52,7 @@ static int	match_short_opts(const char *arg, t_ping_opts *opts)
 		}
 		if (!g_opt_defs[i].flag_bit)
 		{
-			opts->error = 1;
+			opts->error = ERR_INVALID_OPT;
 			opts->bad_opt = (char *)&arg[j];
 			return (-1);
 		}
@@ -68,25 +67,26 @@ void	findopt(int argc, char *argv[], t_ping_opts *opts)
 
 	if (!opts)
 		return ;
-	opts->flags = 0;
-	opts->error = 0;
+	memset(opts, 0, sizeof(*opts));
 	opts->optind = 1;
-	opts->bad_opt = NULL;
 	i = 1;
 	while (i < argc)
 	{
-		if (strcmp(argv[i], "--") == 0)
-			;
-		else if (argv[i][0] != '-' || argv[i][1] == '\0')
-			;
-		else if (argv[i][1] == '-')
+		if (argv[i][0] == '-' && argv[i][1] == '-')
 		{
 			if (match_long_opt(argv[i] + 2, opts) < 0)
+			{
+				opts->bad_opt = argv[i];
+				return ;
+			}
+		}
+		else if (argv[i][0] == '-')
+		{
+			if (match_short_opts(argv[i] + 1, opts) < 0)
 				return ;
 		}
-		else if (match_short_opts(argv[i] + 1, opts) < 0)
-			return ;
+		else
+			opts->optind = i;
 		i++;
 	}
-	opts->optind = i;
 }

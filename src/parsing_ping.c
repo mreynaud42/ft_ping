@@ -1,19 +1,16 @@
-
 #include <stdarg.h>
-#include <stdbool.h>
 #include "ft_ping.h"
 
 void print_error(const char *error, ...)
 {
 	va_list args;
-    va_start(args, error);
-	
+
+	va_start(args, error);
 	printf("ping: ");
 	printf(error, va_arg(args, const char *));
 	printf("\n");
 	printf("Try 'ping --help' or 'ping -?' for more information.\n");
-
-    va_end(args);
+	va_end(args);
 }
 
 void print_usage()
@@ -37,23 +34,40 @@ void print_help()
 	printf("\t-v, --verbose \t verbose output\n");
 }
 
-void parsing_ping(int argc, char *argv[], t_ping_opts *opts)
+int parsing_ping(int argc, char *argv[], t_ping_opts *opts)
 {
-	if (argc < 2) {
+	if (argc < 2)
+	{
 		print_error(E_MISS_HOST);
-		return ;
+		return (-1);
 	}
 
 	findopt(argc, argv, opts);
 
-	if (opts->error) {
-		printf("bad_opt: %s\n", opts->bad_opt);
+	if (opts->error == ERR_INVALID_OPT)
+	{
 		print_error(E_INVALID_OPT, opts->bad_opt);
-		return ;
+		return (-1);
 	}
-	else if (opts->flags & FLAG_HELP) {
+	else if (opts->error == ERR_UNKNOWN_OPT)
+	{
+		print_error(E_UNKNOWN_OPT, opts->bad_opt);
+		return (-1);
+	}
+	else if (opts->flags & FLAG_HELP)
+	{
 		print_help();
-	} else if (opts->flags & FLAG_USAGE) {
-		print_usage();
+		return (-1);
 	}
+	else if (opts->flags & FLAG_USAGE)
+	{
+		print_usage();
+		return (-1);
+	}
+	else if (opts->optind >= argc)
+	{
+		print_error(E_MISS_HOST);
+		return (-1);
+	}
+	return (0);
 }
