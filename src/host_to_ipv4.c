@@ -6,9 +6,12 @@
 #include <netdb.h>
 
 /*
-** Convert host (IPv4 literal or hostname/FQDN) to a binary IPv4 address.
-** Forward lookup only — no reverse DNS (getnameinfo) on purpose.
-** Returns 0 on success, -1 on missing/invalid/unresolvable host.
+** brief: Resolve a hostname or IPv4 literal into a t_host (forward lookup only).
+**
+** @param host  Hostname or IPv4 string to resolve (must be non-empty).
+** @param dst   Output structure filled on success (must be non-NULL).
+**
+** @return 0 on success, -1 if host is missing, invalid, or unresolvable.
 */
 int	host_to_ipv4(const char *host, t_host *dst)
 {

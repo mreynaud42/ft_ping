@@ -14,6 +14,14 @@ static const t_opt_def	g_opt_defs[] = {
 	{NULL, 0, 0}
 };
 
+/*
+** brief: Match a long option name and set the corresponding flag bit.
+**
+** @param arg   Long option name without the leading "--".
+** @param opts  Options structure updated on match or error.
+**
+** @return 0 on match, -1 if the option is unrecognized (sets ERR_UNKNOWN_OPT).
+*/
 static int	match_long_opt(const char *arg, t_ping_opts *opts)
 {
 	int	i;
@@ -32,6 +40,14 @@ static int	match_long_opt(const char *arg, t_ping_opts *opts)
 	return (-1);
 }
 
+/*
+** brief: Match one or more short option letters and set the flag bits.
+**
+** @param arg   Short option cluster without the leading "-".
+** @param opts  Options structure updated on match or error.
+**
+** @return 0 on match, -1 if a letter is invalid (sets ERR_INVALID_OPT).
+*/
 static int	match_short_opts(const char *arg, t_ping_opts *opts)
 {
 	int	i;
@@ -61,6 +77,15 @@ static int	match_short_opts(const char *arg, t_ping_opts *opts)
 	return (0);
 }
 
+/*
+** brief: Scan argv for short/long options and fill t_ping_opts.
+**
+** @param argc  Argument count from main.
+** @param argv  Argument vector from main.
+** @param opts  Options structure to initialize and fill (must be non-NULL).
+**
+** @return void
+*/
 void	findopt(int argc, char *argv[], t_ping_opts *opts)
 {
 	int	i;
