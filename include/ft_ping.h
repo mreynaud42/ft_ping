@@ -3,6 +3,7 @@
 # define FT_PING_H
 
 #include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 #include <stdio.h>
 #include <netinet/in.h>
@@ -38,5 +39,7 @@ void		print_error(const char *error, ...);
 int			parsing_ping(int argc, char *argv[], t_ping_opts *opts);
 void		findopt(int argc, char *argv[], t_ping_opts *opts);
 int			host_to_ipv4(const char *host, t_host *dst);
+int			send_echo_request(int sockfd, const t_host *host, uint16_t id, uint16_t seq);
+int			recv_echo_reply(int sockfd, uint16_t id, uint16_t seq, double *rtt_ms, int *ttl);
 
 #endif

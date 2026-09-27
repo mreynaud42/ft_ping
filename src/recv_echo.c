@@ -1,0 +1,119 @@
+#include "ft_ping.h"
+
+#include <netinet/ip.h>
+#include <netinet/ip_icmp.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <stdint.h>
+
+#define RECV_BUF_SIZE	1500
+
+/*
+** brief: Set a receive timeout on sockfd via SO_RCVTIMEO.
+**
+** @param sockfd  Socket to configure.
+** @param sec     Timeout in seconds.
+**
+** @return 0 on success, -1 on failure.
+*/
+static int	set_recv_timeout(int sockfd, time_t sec)
+{
+	struct timeval	timeout;
+
+	timeout.tv_sec = sec;
+	timeout.tv_usec = 0;
+	return (setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &timeout,
+			sizeof(timeout)));
+}
+
+/*
+** brief: Compute RTT in ms from an Echo Reply payload holding a timeval.
+**
+** @param payload      Bytes after the ICMP header.
+** @param payload_len  Length of the payload in bytes.
+**
+** @return RTT in milliseconds, or 0.0 if the payload is too short.
+*/
+static double	calc_rtt_ms(const unsigned char *payload, size_t payload_len)
+{
+	struct timeval	now;
+	struct timeval	*sent;
+
+	if (payload_len < sizeof(struct timeval))
+		return (0.0);
+	sent = (struct timeval *)payload;
+	gettimeofday(&now, NULL);
+	return ((double)(now.tv_sec - sent->tv_sec) * 1000.0
+		+ (double)(now.tv_usec - sent->tv_usec) / 1000.0);
+}
+
+/*
+** brief: Parse one received datagram; accept only a matching Echo Reply.
+**
+** @param buf     Raw buffer (IP header + ICMP).
+** @param n       Number of bytes received.
+** @param id      Expected ICMP identifier.
+** @param seq     Expected ICMP sequence number.
+** @param ttl     Out: IP TTL on match.
+** @param rtt_ms  Out: RTT in ms on match.
+**
+** @return 0 if this packet is our Echo Reply, -1 to ignore it.
+*/
+static int	parse_echo_reply(const unsigned char *buf, ssize_t n,
+		uint16_t id, uint16_t seq, int *ttl, double *rtt_ms)
+{
+	const struct iphdr		*ip;
+	const struct icmphdr	*icmp;
+	size_t					ip_hlen;
+	size_t					icmp_off;
+
+	if ((size_t)n < sizeof(struct iphdr))
+		return (-1);
+	ip = (const struct iphdr *)buf;
+	ip_hlen = (size_t)ip->ihl * 4;
+	if (ip_hlen < sizeof(struct iphdr) ||
+			(size_t)n < ip_hlen + sizeof(struct icmphdr))
+		return (-1);
+	icmp = (const struct icmphdr *)(buf + ip_hlen);
+	if (icmp->type != ICMP_ECHOREPLY)
+		return (-1);
+	if (icmp->un.echo.id != id || icmp->un.echo.sequence != seq)
+		return (-1);
+	*ttl = ip->ttl;
+	icmp_off = ip_hlen + sizeof(struct icmphdr);
+	*rtt_ms = calc_rtt_ms(buf + icmp_off, (size_t)n - icmp_off);
+	return (0);
+}
+
+/*
+** brief: Wait for a matching ICMP Echo Reply on sockfd.
+**
+** Sets SO_RCVTIMEO to 1s, then loops recvfrom until a reply with the given
+** id/seq is found, or the timeout fires. On success fills *rtt_ms and *ttl.
+**
+** @param sockfd   Raw ICMP socket.
+** @param id       Expected ICMP identifier.
+** @param seq      Expected ICMP sequence number.
+** @param rtt_ms   Out: round-trip time in milliseconds.
+** @param ttl      Out: IP TTL from the reply packet.
+**
+** @return 0 on success, -1 on timeout / error / no matching reply.
+*/
+int	recv_echo_reply(int sockfd, uint16_t id, uint16_t seq, double *rtt_ms, int *ttl)
+{
+	unsigned char	buf[RECV_BUF_SIZE];
+	ssize_t			n;
+
+	if (sockfd < 0 || !rtt_ms || !ttl)
+		return (-1);
+	if (set_recv_timeout(sockfd, 1) < 0)
+		return (-1);
+	while (1)
+	{
+		n = recvfrom(sockfd, buf, sizeof(buf), 0, NULL, NULL);
+		if (n < 0)
+			return (-1);
+		if (parse_echo_reply(buf, n, id, seq, ttl, rtt_ms) == 0)
+			return (0);
+	}
+}
