@@ -22,7 +22,7 @@ static const t_opt_def	g_opt_defs[] = {
 **
 ** @return 0 on match, -1 if the option is unrecognized (sets ERR_UNKNOWN_OPT).
 */
-static int	match_long_opt(const char *arg, t_ping_opts *opts)
+static int	match_long_opt(const char *arg, t_opts *opts)
 {
 	int	i;
 
@@ -48,7 +48,7 @@ static int	match_long_opt(const char *arg, t_ping_opts *opts)
 **
 ** @return 0 on match, -1 if a letter is invalid (sets ERR_INVALID_OPT).
 */
-static int	match_short_opts(const char *arg, t_ping_opts *opts)
+static int	match_short_opts(const char *arg, t_opts *opts)
 {
 	int	i;
 	int	j;
@@ -78,7 +78,7 @@ static int	match_short_opts(const char *arg, t_ping_opts *opts)
 }
 
 /*
-** brief: Scan argv for short/long options and fill t_ping_opts.
+** brief: Scan argv for short/long options and fill t_opts.
 **
 ** @param argc  Argument count from main.
 ** @param argv  Argument vector from main.
@@ -86,7 +86,7 @@ static int	match_short_opts(const char *arg, t_ping_opts *opts)
 **
 ** @return void
 */
-void	findopt(int argc, char *argv[], t_ping_opts *opts)
+void	findopt(const int argc, const char *argv[], t_opts *opts)
 {
 	int	i;
 
