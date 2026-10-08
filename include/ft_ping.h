@@ -2,11 +2,8 @@
 #ifndef FT_PING_H
 # define FT_PING_H
 
-#include <stddef.h>
-#include <stdint.h>
-#include <string.h>
-#include <stdio.h>
-#include <netinet/in.h>
+#include "struct_ping.h"
+#include "print_ping.h"
 
 #define E_MISS_HOST		"missing host operand"
 #define E_INVALID_OPT	"invalid option -- '%s'"
@@ -20,26 +17,13 @@
 #define ERR_INVALID_OPT	1
 #define ERR_UNKNOWN_OPT	2
 
-typedef struct s_ping_opts
-{
-	int		flags;
-	int		error;
-	int		optind;
-	char	*bad_opt;
-}	t_ping_opts;
+#define ICMP_PAYLOAD_SIZE	56
+#define ICMP_PACKET_SIZE	(sizeof(struct icmphdr) + ICMP_PAYLOAD_SIZE)
 
-typedef struct s_host
-{
-	const char			*hostname;
-	char				ip_str[INET_ADDRSTRLEN];
-	struct sockaddr_in	addr;
-}	t_host;
-
-void		print_error(const char *error, ...);
-int			parsing_ping(int argc, char *argv[], t_ping_opts *opts);
-void		findopt(int argc, char *argv[], t_ping_opts *opts);
+int			parsing_ping(const int argc, const char *argv[], t_opts *opts);
+void		findopt(const int argc, const char *argv[], t_opts *opts);
 int			host_to_ipv4(const char *host, t_host *dst);
-int			send_echo_request(int sockfd, const t_host *host, uint16_t id, uint16_t seq);
-int			recv_echo_reply(int sockfd, uint16_t id, uint16_t seq, double *rtt_ms, int *ttl);
+int			send_echo_request(const t_packet *ping_packet, const t_host *host, const uint16_t seq);
+int			recv_echo_reply(t_packet *packet, const uint16_t seq);
 
 #endif
