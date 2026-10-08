@@ -3,47 +3,65 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-int main(int argc, char *argv[])
+const int ft_ping(t_ping *ping)
 {
-	t_ping_opts	opts;
-	t_host		host;
-	int			sockfd;
-	uint16_t	id;
-	double		rtt_ms;
-	int			ttl;
+	uint16_t	seq;
 
-	if (parsing_ping(argc, argv, &opts) < 0)
-	{
-		if (opts.flags & (FLAG_HELP | FLAG_USAGE))
-			return (0);
-		return (EXIT_FAILURE);
-	}
-	if (host_to_ipv4(argv[opts.optind], &host) < 0)
-	{
-		print_error(E_UNKNOWN_HOST);
-		return (EXIT_FAILURE);
-	}
-	sockfd = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
-	if (sockfd < 0)
+	ping->packet.id = getpid() & 0xFFFF;
+	ping->packet.fd = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
+	if (ping->packet.fd < 0)
 	{
 		perror("ping: socket");
 		return (EXIT_FAILURE);
 	}
-	id = getpid() & 0xFFFF;
-	if (send_echo_request(sockfd, &host, id, 1) < 0)
+	print_start(ping);
+
+	while (ping->stats.nb_ping < 3)
 	{
-		perror("ping: sendto");
-		close(sockfd);
+		seq = (uint16_t)ping->stats.nb_ping;
+		if (send_echo_request(&ping->packet, &ping->host, seq) < 0)
+		{
+			perror("ping: sendto");
+			close(ping->packet.fd);
+			return (EXIT_FAILURE);
+		}
+		if (recv_echo_reply(&ping->packet, seq) < 0)
+		{
+			perror("ping: recvfrom");
+			close(ping->packet.fd);
+			return (EXIT_FAILURE);
+		}
+		print_request(&ping->packet, seq, ping->host.ip_str);
+		sleep(1);
+		ping->stats.nb_ping++;
+	} 
+	close(ping->packet.fd);
+	return (EXIT_SUCCESS);
+}
+
+int main(const int argc, const char *argv[])
+{
+	t_ping	ping;
+
+	memset(&ping,0,sizeof(ping));
+
+	if (parsing_ping(argc, argv, &ping.opts) < 0)
+	{
+		if (ping.opts.flags & (FLAG_HELP | FLAG_USAGE))
+			return (EXIT_SUCCESS);
 		return (EXIT_FAILURE);
 	}
-	if (recv_echo_reply(sockfd, id, 1, &rtt_ms, &ttl) < 0)
+
+	if (host_to_ipv4(argv[ping.opts.optind], &ping.host) < 0)
 	{
-		perror("ping: recvfrom");
-		close(sockfd);
+		print_error(E_UNKNOWN_HOST);
 		return (EXIT_FAILURE);
 	}
-	printf("64 bytes from %s: icmp_seq=1 ttl=%d time=%.3f ms\n",
-		host.ip_str, ttl, rtt_ms);
-	close(sockfd);
+
+	if (ft_ping(&ping) == EXIT_FAILURE)
+		return (EXIT_FAILURE);
+
+	print_stats(&ping.stats, ping.host.hostname);
+
 	return (EXIT_SUCCESS);
 }
