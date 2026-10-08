@@ -1,0 +1,50 @@
+
+#ifndef STRUCT_PING_H
+# define STRUCT_PING_H
+
+#include <netinet/in.h>
+#include <stddef.h>
+#include <stdint.h>
+
+typedef struct s_ping_opts
+{
+	int			flags;
+	int			error;
+	int			optind;
+	const char	*bad_opt;
+}	t_opts;
+
+typedef struct s_host
+{
+	const char			*hostname;
+	char				ip_str[INET_ADDRSTRLEN];
+	struct sockaddr_in	addr;
+}	t_host;
+
+typedef struct s_packet
+{
+	int			fd;
+	uint16_t	id;
+	size_t		size;
+	double		rtt;
+	int			ttl;
+}	t_packet;
+
+typedef struct s_stats
+{
+	size_t	nb_ping;
+	double	tmin;
+	double	tmax;
+	double	tsum;
+	double	tsumsq;
+}	t_stats;
+
+typedef struct s_ping
+{
+	t_opts		opts;
+	t_host		host;
+	t_packet	packet;
+	t_stats		stats;
+}	t_ping;
+
+#endif
