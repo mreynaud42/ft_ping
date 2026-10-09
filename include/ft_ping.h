@@ -20,10 +20,11 @@
 #define ICMP_PAYLOAD_SIZE	56
 #define ICMP_PACKET_SIZE	(sizeof(struct icmphdr) + ICMP_PAYLOAD_SIZE)
 
-int			parsing_ping(const int argc, const char *argv[], t_opts *opts);
-void		findopt(const int argc, const char *argv[], t_opts *opts);
-int			host_to_ipv4(const char *host, t_host *dst);
-int			send_echo_request(const t_packet *ping_packet, const t_host *host, const uint16_t seq);
-int			recv_echo_reply(t_packet *packet, const uint16_t seq);
+int		parsing_ping(const int argc, const char *argv[], t_opts *opts);
+void	findopt(const int argc, const char *argv[], t_opts *opts);
+int		host_to_ipv4(const char *host, t_host *dst);
+int		send_echo_request(const t_packet *ping_packet, const t_host *host, const uint16_t seq);
+int		recv_echo_reply(t_packet *packet, const uint16_t seq);
+void    calc_stats(t_stats *stats, double rtt);
 
 #endif

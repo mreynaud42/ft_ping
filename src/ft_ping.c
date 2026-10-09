@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-const int ft_ping(t_ping *ping)
+static int ft_ping(t_ping *ping)
 {
 	uint16_t	seq;
 
@@ -32,6 +32,7 @@ const int ft_ping(t_ping *ping)
 			return (EXIT_FAILURE);
 		}
 		print_request(&ping->packet, seq, ping->host.ip_str);
+		calc_stats(&ping->stats, ping->packet.rtt);
 		sleep(1);
 		ping->stats.nb_ping++;
 	} 
