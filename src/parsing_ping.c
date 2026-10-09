@@ -2,26 +2,6 @@
 #include "ft_ping.h"
 
 /*
-** brief: Print a ping error message prefixed with "ping: " and a help hint.
-**
-** @param error  printf-style format string for the error message.
-** @param ...    Optional format argument (typically a bad option string).
-**
-** @return void
-*/
-void print_error(const char *error, ...)
-{
-	va_list args;
-
-	va_start(args, error);
-	printf("ping: ");
-	printf(error, va_arg(args, const char *));
-	printf("\n");
-	printf("Try 'ping --help' or 'ping -?' for more information.\n");
-	va_end(args);
-}
-
-/*
 ** brief: Print a short usage line and a help hint.
 **
 ** @return void
@@ -61,7 +41,7 @@ void print_help()
 **
 ** @return 0 on success, -1 on missing host, bad option, help, or usage.
 */
-int parsing_ping(int argc, char *argv[], t_ping_opts *opts)
+int parsing_ping(const int argc, const char *argv[], t_opts *opts)
 {
 	if (argc < 2)
 	{
