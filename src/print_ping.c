@@ -1,4 +1,5 @@
 #include "ft_ping.h"
+#include <math.h>
 
 void    print_start(const t_ping *ping)
 {
@@ -21,13 +22,13 @@ void    print_request(const t_packet *packet, const uint16_t seq, const char *ad
 void    print_stats(const t_stats *stats, const char *hostname)
 {
     double  avg = stats->tsum / stats->nb_ping;
-    double  stddev = stats->tsumsq / stats->nb_ping - avg * avg;
+    double  stddev = sqrt(stats->tsumsq / stats->nb_ping - avg * avg);
 
     printf("--- %s ping statistics ---\n", hostname);
 	printf("%ld packets transmitted, ", stats->nb_ping);
     printf("? packets received, "); // ??
-    printf("?%% packet loss\n");
-	printf("round-trip min/avg/max/stddev = %.3f/%.3f/%.3f/%.3f ms", \
+    printf("?%% packet loss\n"); // ??
+	printf("round-trip min/avg/max/stddev = %.3f/%.3f/%.3f/%.3f ms\n", \
         stats->tmin, avg, stats->tmax, stddev);
 }
 
