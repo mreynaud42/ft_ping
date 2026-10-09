@@ -20,7 +20,6 @@ int	host_to_ipv4(const char *host, t_host *dst)
 
 	if (!host || !host[0] || !dst)
 		return (-1);
-	bzero(dst, sizeof(*dst));
 	bzero(&hints, sizeof(hints));
 	hints.ai_family = AF_INET;
 	hints.ai_socktype = SOCK_RAW;
