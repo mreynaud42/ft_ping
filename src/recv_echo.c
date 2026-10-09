@@ -8,6 +8,8 @@
 
 #define RECV_BUF_SIZE	1500
 
+extern int volatile stop;
+
 /*
 ** brief: Set a receive timeout on fd via SO_RCVTIMEO.
 **
@@ -108,11 +110,13 @@ int	recv_echo_reply(t_packet *packet, uint16_t seq)
 		return (-1);
 	if (set_recv_timeout(packet->fd, 1) < 0)
 		return (-1);
-	while (1)
+	while (!stop)
 	{
 		n = recvfrom(packet->fd, buf, sizeof(buf), 0, NULL, NULL);
 		if (n < 0)
 			return (-1);
-		return (parse_echo_reply(buf, n, packet, seq));
+		if (parse_echo_reply(buf, n, packet, seq) == 0)
+			return (0);
 	}
+	return (-2);
 }
