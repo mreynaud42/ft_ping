@@ -6,8 +6,6 @@
 #include <sys/time.h>
 #include <stdint.h>
 
-#define RECV_BUF_SIZE	1500
-
 extern int volatile stop;
 
 /*
@@ -103,7 +101,7 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packe
 */
 int	recv_echo_reply(t_packet *packet, uint16_t seq)
 {
-	unsigned char	buf[RECV_BUF_SIZE];
+	unsigned char	buf[IP_MAXPACKET];
 	ssize_t			n;
 
 	if (!packet || packet->fd < 0)
