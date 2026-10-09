@@ -20,8 +20,8 @@ int	host_to_ipv4(const char *host, t_host *dst)
 
 	if (!host || !host[0] || !dst)
 		return (-1);
-	memset(dst, 0, sizeof(*dst));
-	memset(&hints, 0, sizeof(hints));
+	bzero(dst, sizeof(*dst));
+	bzero(&hints, sizeof(hints));
 	hints.ai_family = AF_INET;
 	hints.ai_socktype = SOCK_RAW;
 	hints.ai_protocol = IPPROTO_ICMP;

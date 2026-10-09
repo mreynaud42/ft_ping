@@ -54,6 +54,7 @@ int	send_echo_request(const t_packet *ping_packet, const t_host *host, uint16_t 
 
 	if (!host || !ping_packet)
 		return (-1);
+	bzero(packet, ICMP_PACKET_SIZE);
 	icmp = (struct icmphdr *)packet;
 	icmp->type = ICMP_ECHO;
 	icmp->code = 0;

@@ -44,7 +44,7 @@ int main(const int argc, const char *argv[])
 {
 	t_ping	ping;
 
-	memset(&ping,0,sizeof(ping));
+	bzero(&ping, sizeof(ping));
 
 	if (parsing_ping(argc, argv, &ping.opts) < 0)
 	{

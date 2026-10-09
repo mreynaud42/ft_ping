@@ -92,7 +92,7 @@ void	findopt(const int argc, const char *argv[], t_opts *opts)
 
 	if (!opts)
 		return ;
-	memset(opts, 0, sizeof(*opts));
+	bzero(opts, sizeof(*opts));
 	opts->optind = 1;
 	i = 1;
 	while (i < argc)
