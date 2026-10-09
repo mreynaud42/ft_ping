@@ -8,7 +8,7 @@ extern int volatile stop;
 static int ft_ping(t_ping *ping)
 {
 	uint16_t	seq;
-	int			res_recv;
+	int			status;
 
 	ping->packet.id = getpid() & 0xFFFF;
 	ping->packet.fd = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
@@ -30,10 +30,10 @@ static int ft_ping(t_ping *ping)
 			close(ping->packet.fd);
 			return (EXIT_FAILURE);
 		}
-		res_recv = recv_echo_reply(&ping->packet, seq);
-		if (res_recv < 0)
+		status = recv_echo_reply(&ping->packet, seq);
+		if (status < 0)
 		{
-			if (res_recv == -2)
+			if (status == -2)
 				break ;
 			perror("ping: recvfrom");
 			close(ping->packet.fd);
