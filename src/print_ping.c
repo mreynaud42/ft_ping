@@ -14,7 +14,7 @@ void    print_request(const t_packet *packet, const uint16_t seq, const char *ad
 {
     printf("%ld bytes from %s: ", packet->size, addrstr);
     printf("icmp_seq=%d ", seq);
-    printf("ttl=%d ", packet->ttl); // ?? problem ttl
+    printf("ttl=%d ", packet->ttl);
     printf("time=%.3f ms\n", packet->rtt);
 
 }
