@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+extern int volatile stop;
+
 static int ft_ping(t_ping *ping)
 {
 	uint16_t	seq;
@@ -16,7 +18,9 @@ static int ft_ping(t_ping *ping)
 	}
 	print_start(ping);
 
-	while (ping->stats.nb_ping < 3)
+	init_signal();
+	
+	while (ping->stats.nb_ping < 3 && stop == 0)
 	{
 		seq = (uint16_t)ping->stats.nb_ping;
 		if (send_echo_request(&ping->packet, &ping->host, seq) < 0)
