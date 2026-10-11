@@ -21,15 +21,20 @@ void    print_request(const t_packet *packet, const uint16_t seq, const char *ad
 
 void    print_stats(const t_stats *stats, const char *hostname)
 {
-    double  avg = stats->tsum / stats->nb_ping;
-    double  stddev = sqrt(stats->tsumsq / stats->nb_ping - avg * avg);
+    double  avg = stats->tsum / stats->nb_packet;
+    double  stddev = sqrt(stats->tsumsq / stats->nb_packet - avg * avg);
+    size_t  nb_packet_recv = stats->nb_packet - stats->nb_packet_not_recv;
+    double  packet_loss = 0;
+    if (stats->nb_packet != 0)
+        packet_loss = (double)stats->nb_packet_not_recv / stats->nb_packet * 100;
 
     printf("--- %s ping statistics ---\n", hostname);
-	printf("%ld packets transmitted, ", stats->nb_ping);
-    printf("? packets received, "); // ??
-    printf("?%% packet loss\n"); // ??
-	printf("round-trip min/avg/max/stddev = %.3f/%.3f/%.3f/%.3f ms\n", \
-        stats->tmin, avg, stats->tmax, stddev);
+	printf("%ld packets transmitted, ", stats->nb_packet);
+    printf("%ld packets received, ", nb_packet_recv);
+    printf("%.0f%% packet loss\n", packet_loss);
+    if (nb_packet_recv != 0)
+	    printf("round-trip min/avg/max/stddev = %.3f/%.3f/%.3f/%.3f ms\n", \
+            stats->tmin, avg, stats->tmax, stddev);
 }
 
 /*

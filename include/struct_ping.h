@@ -32,7 +32,8 @@ typedef struct s_packet
 
 typedef struct s_stats
 {
-	size_t	nb_ping;
+	size_t	nb_packet;
+	size_t	nb_packet_not_recv;
 	double	tmin;
 	double	tmax;
 	double	tsum;

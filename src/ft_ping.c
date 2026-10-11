@@ -21,20 +21,24 @@ static int ft_ping(t_ping *ping)
 
 	init_signal();
 	
-	while (ping->stats.nb_ping < 100 && stop == 0)
+	while (ping->stats.nb_packet < 100 && stop == 0)
 	{
-		seq = (uint16_t)ping->stats.nb_ping;
+		seq = (uint16_t)ping->stats.nb_packet;
 		if (send_echo_request(&ping->packet, &ping->host, seq) < 0)
 		{
 			perror("ping: sendto");
 			close(ping->packet.fd);
 			return (EXIT_FAILURE);
 		}
+		ping->stats.nb_packet++;
 		status = recv_echo_reply(&ping->packet, seq);
 		if (status < 0)
 		{
-			if (status == -2)
+			ping->stats.nb_packet_not_recv++;
+			if (stop)
 				break ;
+			else if (status == -2)
+				continue ;
 			perror("ping: recvfrom");
 			close(ping->packet.fd);
 			return (EXIT_FAILURE);
@@ -42,7 +46,6 @@ static int ft_ping(t_ping *ping)
 		print_request(&ping->packet, seq, ping->host.ip_str);
 		calc_stats(&ping->stats, ping->packet.rtt);
 		sleep(1);
-		ping->stats.nb_ping++;
 	} 
 	close(ping->packet.fd);
 	return (EXIT_SUCCESS);

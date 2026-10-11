@@ -6,6 +6,7 @@
 #include "print_ping.h"
 
 #include <signal.h>
+#include <errno.h>
 
 #define E_MISS_HOST		"missing host operand"
 #define E_INVALID_OPT	"invalid option -- '%s'"

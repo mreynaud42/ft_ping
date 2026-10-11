@@ -112,9 +112,13 @@ int	recv_echo_reply(t_packet *packet, uint16_t seq)
 	{
 		n = recvfrom(packet->fd, buf, sizeof(buf), 0, NULL, NULL);
 		if (n < 0)
+		{
+			if (errno == EAGAIN || errno == EWOULDBLOCK)
+				return (-2);
 			return (-1);
+		}
 		if (parse_echo_reply(buf, n, packet, seq) == 0)
 			return (0);
 	}
-	return (-2);
+	return (-1);
 }
