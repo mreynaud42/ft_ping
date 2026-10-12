@@ -45,7 +45,8 @@ static int ft_ping(t_ping *ping)
 		}
 		print_request(&ping->packet, seq, ping->host.ip_str);
 		calc_stats(&ping->stats, ping->packet.rtt);
-		sleep(ping->opts.interval);
+		if (ping->stats.nb_packet != ping->opts.count)
+			sleep(ping->opts.interval);
 	} 
 	close(ping->packet.fd);
 	return (EXIT_SUCCESS);
