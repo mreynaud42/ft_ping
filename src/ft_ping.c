@@ -21,7 +21,7 @@ static int ft_ping(t_ping *ping)
 
 	init_signal();
 	
-	while (ping->stats.nb_packet < ping->opts.count && stop == 0)
+	while ((!ping->opts.count || ping->stats.nb_packet < ping->opts.count) && stop == 0)
 	{
 		seq = (uint16_t)ping->stats.nb_packet;
 		if (send_echo_request(ping, seq) < 0)
