@@ -32,6 +32,13 @@ void print_help()
 	printf("\t-v, --verbose \t verbose output\n");
 }
 
+static void	init_opts(t_opts *opts)
+{
+	opts->wait = 0;
+	opts->ttl = 255;
+}
+
+
 /*
 ** brief: Parse CLI arguments and validate that a host operand is present.
 **
@@ -45,36 +52,33 @@ int parsing_ping(const int argc, const char *argv[], t_opts *opts)
 {
 	if (argc < 2)
 	{
-		print_error(E_MISS_HOST);
+		handler_error(ERR_MISS_HOST, NULL);
 		return (-1);
 	}
 
+	init_opts(opts);
 	findopt(argc, argv, opts);
 
-	if (opts->error == ERR_INVALID_OPT)
+	if (opts->error)
 	{
-		print_error(E_INVALID_OPT, opts->bad_opt);
-		return (-1);
+		handler_error(opts->error, opts->bad_opt);
+		return -1;
 	}
-	else if (opts->error == ERR_UNKNOWN_OPT)
-	{
-		print_error(E_UNKNOWN_OPT, opts->bad_opt);
-		return (-1);
-	}
-	else if (opts->flags & FLAG_HELP)
+
+	if (opts->flags & FLAG_HELP)
 	{
 		print_help();
-		return (-1);
+		return -1;
 	}
 	else if (opts->flags & FLAG_USAGE)
 	{
 		print_usage();
-		return (-1);
+		return -1;
 	}
-	else if (opts->optind >= argc)
+	else if (opts->host_i >= argc)
 	{
-		print_error(E_MISS_HOST);
-		return (-1);
+		handler_error(ERR_MISS_HOST, NULL);
+		return -1;
 	}
-	return (0);
+	return 0;
 }

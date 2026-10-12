@@ -5,6 +5,7 @@
 #include "struct_ping.h"
 #include "print_ping.h"
 
+#include <stdlib.h>
 #include <signal.h>
 #include <errno.h>
 
@@ -12,17 +13,25 @@
 #define E_INVALID_OPT	"invalid option -- '%s'"
 #define E_UNKNOWN_OPT	"unrecognized option '%s'"
 #define E_UNKNOWN_HOST	"unknown host"
+#define E_UNKNOWN		"unknown error"
+#define E_INVALID_VALUE	"invalid Value '%s'"
+#define E_OUT_OF_RANGE	"out of range '%s'"
 
 #define FLAG_HELP		1 << 0
 #define FLAG_USAGE		1 << 1
 #define FLAG_VERBOSE	1 << 2
 
-#define ERR_INVALID_OPT	1
-#define ERR_UNKNOWN_OPT	2
+#define ERR_INVALID_OPT	    1
+#define ERR_UNKNOWN_OPT	    2
+#define ERR_INVALID_VALUE	3
+#define ERR_OUT_OF_RANGE	4
+#define ERR_MISS_HOST		5
+#define ERR_UNKNOWN_HOST	6
 
 #define ICMP_PAYLOAD_SIZE	56
 #define ICMP_PACKET_SIZE	(sizeof(struct icmphdr) + ICMP_PAYLOAD_SIZE)
 
+void	handler_error(int id_error, const char *arg);
 int		parsing_ping(const int argc, const char *argv[], t_opts *opts);
 void	findopt(const int argc, const char *argv[], t_opts *opts);
 int		host_to_ipv4(const char *host, t_host *dst);
