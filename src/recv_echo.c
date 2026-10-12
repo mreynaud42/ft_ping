@@ -59,7 +59,7 @@ static double	calc_rtt_ms(const unsigned char *payload, size_t payload_len)
 **
 ** @return 0 if this packet is our Echo Reply, -1 to ignore it.
 */
-static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packet, uint16_t seq)
+static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packet, uint16_t seq, int flags)
 {
 	const struct iphdr		*ip;
 	const struct icmphdr	*icmp;
@@ -75,7 +75,11 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packe
 		return (-1);
 	icmp = (const struct icmphdr *)(buf + ip_hlen);
 	if (icmp->type != ICMP_ECHOREPLY)
+	{
+		if (flags == FLAG_VERBOSE)
+			print_icmp(buf, n);
 		return (-1);
+	}
 	if (icmp->un.echo.id != packet->id || icmp->un.echo.sequence != seq)
 		return (-1);
 	packet->size = n - ip_hlen;
@@ -99,7 +103,7 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packe
 **
 ** @return 0 on success, -1 on timeout / error / no matching reply.
 */
-int	recv_echo_reply(t_packet *packet, uint16_t seq)
+int	recv_echo_reply(t_packet *packet, uint16_t seq, int flags)
 {
 	unsigned char	buf[IP_MAXPACKET];
 	ssize_t			n;
@@ -117,7 +121,7 @@ int	recv_echo_reply(t_packet *packet, uint16_t seq)
 				return (-2);
 			return (-1);
 		}
-		if (parse_echo_reply(buf, n, packet, seq) == 0)
+		if (parse_echo_reply(buf, n, packet, seq, flags) == 0)
 			return (0);
 	}
 	return (-1);

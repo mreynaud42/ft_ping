@@ -21,7 +21,7 @@ static int ft_ping(t_ping *ping)
 
 	init_signal();
 	
-	while (ping->stats.nb_packet < 100 && stop == 0)
+	while (ping->stats.nb_packet < 1 && stop == 0)
 	{
 		seq = (uint16_t)ping->stats.nb_packet;
 		if (send_echo_request(&ping->packet, &ping->host, seq) < 0)
@@ -31,7 +31,7 @@ static int ft_ping(t_ping *ping)
 			return (EXIT_FAILURE);
 		}
 		ping->stats.nb_packet++;
-		status = recv_echo_reply(&ping->packet, seq);
+		status = recv_echo_reply(&ping->packet, seq, ping->opts.flags);
 		if (status < 0)
 		{
 			ping->stats.nb_packet_not_recv++;

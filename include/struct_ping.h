@@ -2,7 +2,10 @@
 #ifndef STRUCT_PING_H
 # define STRUCT_PING_H
 
+#include <arpa/inet.h>
+#include <netinet/ip.h>
 #include <netinet/in.h>
+#include <netinet/ip_icmp.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -47,5 +50,12 @@ typedef struct s_ping
 	t_packet	packet;
 	t_stats		stats;
 }	t_ping;
+
+typedef struct s_icmp_info
+{
+	u_int8_t	type;
+	u_int8_t	code;
+	const char	*msg;
+}	t_icmp_info;
 
 #endif

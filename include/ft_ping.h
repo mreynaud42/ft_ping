@@ -27,8 +27,10 @@ int		parsing_ping(const int argc, const char *argv[], t_opts *opts);
 void	findopt(const int argc, const char *argv[], t_opts *opts);
 int		host_to_ipv4(const char *host, t_host *dst);
 int		send_echo_request(const t_packet *ping_packet, const t_host *host, const uint16_t seq);
-int		recv_echo_reply(t_packet *packet, const uint16_t seq);
-void    calc_stats(t_stats *stats, double rtt);
-void    init_signal();
+int		recv_echo_reply(t_packet *packet, const uint16_t seq, int flags);
+void	calc_stats(t_stats *stats, double rtt);
+void	init_signal();
+
+const char	*icmp_get_message(uint8_t type, uint8_t code);
 
 #endif
