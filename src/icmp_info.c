@@ -1,6 +1,13 @@
 
 #include "ft_ping.h"
 
+typedef struct s_icmp_info
+{
+	u_int8_t	type;
+	u_int8_t	code;
+	const char	*msg;
+}	t_icmp_info;
+
 static const t_icmp_info icmp_info[] = {
 	{ICMP_ECHOREPLY, 0, "ICMP_ECHOREPLY"},
 	{ICMP_DEST_UNREACH, ICMP_NET_UNREACH, "ICMP_NET_UNREACH"},

@@ -64,6 +64,14 @@ int	send_echo_request(const t_packet *ping_packet, const t_host *host, uint16_t 
 	memcpy(packet + sizeof(struct icmphdr), &tv, sizeof(tv));
 	icmp->checksum = 0;
 	icmp->checksum = icmp_checksum(packet, sizeof(packet));
+	//
+	int ttl = 1;
+	if (setsockopt(ping_packet->fd, IPPROTO_IP, IP_TTL,
+				&ttl, sizeof(ttl)) < 0) {
+		perror("setsockopt IP_TTL");
+		return -1;
+	}
+	//
 	sent = sendto(ping_packet->fd, packet, sizeof(packet), 0, \
 		(struct sockaddr *)&host->addr, sizeof(host->addr));
 	if (sent < 0 || (size_t)sent != sizeof(packet))
