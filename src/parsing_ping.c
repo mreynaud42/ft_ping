@@ -34,7 +34,7 @@ void print_help()
 
 static void	init_opts(t_opts *opts)
 {
-	opts->wait = 0;
+	opts->wait = 1;
 	opts->ttl = 255;
 }
 
