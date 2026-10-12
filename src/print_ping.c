@@ -37,22 +37,3 @@ void    print_stats(const t_stats *stats, const char *hostname)
             stats->tmin, avg, stats->tmax, stddev);
 }
 
-/*
-** brief: Print a ping error message prefixed with "ping: " and a help hint.
-**
-** @param error  printf-style format string for the error message.
-** @param ...    Optional format argument (typically a bad option string).
-**
-** @return void
-*/
-void print_error(const char *error, ...)
-{
-	va_list args;
-
-	va_start(args, error);
-	printf("ping: ");
-	printf(error, va_arg(args, const char *));
-	printf("\n");
-	printf("Try 'ping --help' or 'ping -?' for more information.\n");
-	va_end(args);
-}

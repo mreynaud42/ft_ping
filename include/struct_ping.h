@@ -11,10 +11,14 @@
 
 typedef struct s_ping_opts
 {
-	int			flags;
-	int			error;
-	int			optind;
-	const char	*bad_opt;
+	int				index;
+	int				flags;
+	int				error;
+	int				host_i;
+	const char		*bad_opt;
+	unsigned int	count;
+	unsigned int	wait;
+	unsigned int	ttl;
 }	t_opts;
 
 typedef struct s_host

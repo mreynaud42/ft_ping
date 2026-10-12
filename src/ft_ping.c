@@ -64,7 +64,7 @@ int main(const int argc, const char *argv[])
 		return (EXIT_FAILURE);
 	}
 
-	if (host_to_ipv4(argv[ping.opts.optind], &ping.host) < 0)
+	if (host_to_ipv4(argv[ping.opts.host_i], &ping.host) < 0)
 	{
 		print_error(E_UNKNOWN_HOST);
 		return (EXIT_FAILURE);

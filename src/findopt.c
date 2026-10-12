@@ -7,12 +7,48 @@ typedef struct s_opt_def
 	unsigned int	flag_bit;
 }	t_opt_def;
 
-static const t_opt_def	g_opt_defs[] = {
+static const t_opt_def	opt_defs[] = {
 	{"help", '?', FLAG_HELP},
 	{"usage", 0, FLAG_USAGE},
 	{"verbose", 'v', FLAG_VERBOSE},
-	{NULL, 0, 0}
+	{"count", 'c', 0},
+	{"wait", 'w', 0},
+	{"ttl", 0, 0},
 };
+
+static int	set_opts(unsigned int i, const char *arg, t_opts *opts)
+{
+	char	*endptr;
+	long	n;
+
+	if (i < 3 && i > 5)
+		return 0;
+	
+	n = strtol(arg, &endptr, 10);
+	++opts->index;
+
+	if (*endptr != '\0')
+	{
+		opts->error = ERR_INVALID_VALUE;
+		opts->bad_opt = arg;
+		return 1;
+	}
+	if (errno || n <= 0 || n > 255)
+	{
+		opts->error = ERR_OUT_OF_RANGE;
+		opts->bad_opt = arg;
+		return 1;
+	}
+	
+	if (i == 3)
+		opts->count = n;
+	else if (i == 4)
+		opts->wait = n;
+	else if (i == 5)
+		opts->ttl = n;
+	
+	return 0;
+}
 
 /*
 ** brief: Match a long option name and set the corresponding flag bit.
@@ -22,22 +58,23 @@ static const t_opt_def	g_opt_defs[] = {
 **
 ** @return 0 on match, -1 if the option is unrecognized (sets ERR_UNKNOWN_OPT).
 */
-static int	match_long_opt(const char *arg, t_opts *opts)
+static int	match_long_opt(const char *argv[], t_opts *opts)
 {
-	int	i;
-
-	i = 0;
-	while (g_opt_defs[i].flag_bit)
+	unsigned int	total_opt = sizeof(opt_defs) / sizeof(t_opt_def);
+	unsigned int	i = 0;
+	while (i < total_opt)
 	{
-		if (strcmp(arg, g_opt_defs[i].long_name) == 0)
+		if (strcmp(argv[opts->index] + 2, opt_defs[i].long_name) == 0)
 		{
-			opts->flags |= g_opt_defs[i].flag_bit;
-			return (0);
+			opts->flags |= opt_defs[i].flag_bit;
+			if (set_opts(i, argv[opts->index + 1], opts) != 0)
+				return -1;
+			return 0;
 		}
 		i++;
 	}
 	opts->error = ERR_UNKNOWN_OPT;
-	return (-1);
+	return -1;
 }
 
 /*
@@ -48,33 +85,37 @@ static int	match_long_opt(const char *arg, t_opts *opts)
 **
 ** @return 0 on match, -1 if a letter is invalid (sets ERR_INVALID_OPT).
 */
-static int	match_short_opts(const char *arg, t_opts *opts)
+static int	match_short_opts(const char *argv[], t_opts *opts)
 {
-	int	i;
-	int	j;
+	unsigned int	i;
+	unsigned int	j;
+	unsigned int	total_opt = sizeof(opt_defs) / sizeof(t_opt_def);
+	const char		*arg = argv[opts->index] + 1;
 
 	j = 0;
 	while (arg[j])
 	{
 		i = 0;
-		while (g_opt_defs[i].flag_bit)
+		while (i < total_opt)
 		{
-			if (g_opt_defs[i].short_name && arg[j] == g_opt_defs[i].short_name)
+			if (opt_defs[i].short_name && arg[j] == opt_defs[i].short_name)
 			{
-				opts->flags |= g_opt_defs[i].flag_bit;
+				opts->flags |= opt_defs[i].flag_bit;
+				if (set_opts(i, argv[opts->index + 1], opts) != 0)
+					return -1;
 				break ;
 			}
 			i++;
 		}
-		if (!g_opt_defs[i].flag_bit)
+		if (i >= total_opt)
 		{
 			opts->error = ERR_INVALID_OPT;
 			opts->bad_opt = (char *)&arg[j];
-			return (-1);
+			return -1;
 		}
 		j++;
 	}
-	return (0);
+	return 0;
 }
 
 /*
@@ -88,30 +129,24 @@ static int	match_short_opts(const char *arg, t_opts *opts)
 */
 void	findopt(const int argc, const char *argv[], t_opts *opts)
 {
-	int	i;
-
-	if (!opts)
-		return ;
-	bzero(opts, sizeof(*opts));
-	opts->optind = 1;
-	i = 1;
-	while (i < argc)
+	opts->host_i = 1;
+	while (opts->index < argc)
 	{
-		if (argv[i][0] == '-' && argv[i][1] == '-')
+		if (argv[opts->index][0] == '-' && argv[opts->index][1] == '-')
 		{
-			if (match_long_opt(argv[i] + 2, opts) < 0)
+			if (match_long_opt(argv, opts) < 0)
 			{
-				opts->bad_opt = argv[i];
+				opts->bad_opt = argv[opts->index];
 				return ;
 			}
 		}
-		else if (argv[i][0] == '-')
+		else if (argv[opts->index][0] == '-')
 		{
-			if (match_short_opts(argv[i] + 1, opts) < 0)
+			if (match_short_opts(argv, opts) < 0)
 				return ;
 		}
 		else
-			opts->optind = i;
-		i++;
+			opts->host_i = opts->index;
+		++opts->index;
 	}
 }
