@@ -21,10 +21,10 @@ static int ft_ping(t_ping *ping)
 
 	init_signal();
 	
-	while (ping->stats.nb_packet < 1 && stop == 0)
+	while (ping->stats.nb_packet < ping->opts.count && stop == 0)
 	{
 		seq = (uint16_t)ping->stats.nb_packet;
-		if (send_echo_request(&ping->packet, &ping->host, seq) < 0)
+		if (send_echo_request(ping, seq) < 0)
 		{
 			perror("ping: sendto");
 			close(ping->packet.fd);
@@ -45,7 +45,7 @@ static int ft_ping(t_ping *ping)
 		}
 		print_request(&ping->packet, seq, ping->host.ip_str);
 		calc_stats(&ping->stats, ping->packet.rtt);
-		sleep(1);
+		sleep(ping->opts.interval);
 	} 
 	close(ping->packet.fd);
 	return (EXIT_SUCCESS);
