@@ -12,7 +12,7 @@ static const t_opt_def	opt_defs[] = {
 	{"usage", 0, FLAG_USAGE},
 	{"verbose", 'v', FLAG_VERBOSE},
 	{"count", 'c', 0},
-	{"wait", 'w', 0},
+	{"interval", 'i', 0},
 	{"ttl", 0, 0},
 };
 
@@ -43,7 +43,7 @@ static int	set_opts(unsigned int i, const char *arg, t_opts *opts)
 	if (i == 3)
 		opts->count = n;
 	else if (i == 4)
-		opts->wait = n;
+		opts->interval = n;
 	else if (i == 5)
 		opts->ttl = n;
 	

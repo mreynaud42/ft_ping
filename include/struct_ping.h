@@ -17,7 +17,7 @@ typedef struct s_ping_opts
 	int				host_i;
 	const char		*bad_opt;
 	unsigned int	count;
-	unsigned int	wait;
+	unsigned int	interval;
 	unsigned int	ttl;
 }	t_opts;
 
