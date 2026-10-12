@@ -21,7 +21,7 @@ static int	set_opts(unsigned int i, const char *arg, t_opts *opts)
 	char	*endptr;
 	long	n;
 
-	if (i < 3 && i > 5)
+	if (i < 3 || i > 5)
 		return 0;
 	
 	n = strtol(arg, &endptr, 10);
