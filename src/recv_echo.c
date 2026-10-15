@@ -76,7 +76,7 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packe
 	icmp = (const struct icmphdr *)(buf + ip_hlen);
 	if (icmp->type != ICMP_ECHOREPLY)
 	{
-		if (flags == FLAG_VERBOSE && icmp->type != ICMP_ECHO)
+		if (flags & FLAG_VERBOSE && icmp->type != ICMP_ECHO)
 			print_icmp(buf, n);
 		return (-1);
 	}
