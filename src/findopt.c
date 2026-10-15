@@ -14,6 +14,7 @@ static const t_opt_def	opt_defs[] = {
 	{"count", 'c', 0},
 	{"interval", 'i', 0},
 	{"ttl", 0, 0},
+	{"quiet", 'q', FLAG_QUIET},
 };
 
 static int	set_opts(unsigned int i, const char *arg, t_opts *opts)

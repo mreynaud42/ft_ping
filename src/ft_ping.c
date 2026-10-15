@@ -43,7 +43,8 @@ static int ft_ping(t_ping *ping)
 			close(ping->packet.fd);
 			return (EXIT_FAILURE);
 		}
-		print_request(&ping->packet, seq, ping->host.ip_str);
+		if (!(ping->opts.flags & FLAG_QUIET))
+			print_request(&ping->packet, seq, ping->host.ip_str);
 		calc_stats(&ping->stats, ping->packet.rtt);
 		if (ping->stats.nb_packet != ping->opts.count)
 			sleep(ping->opts.interval);

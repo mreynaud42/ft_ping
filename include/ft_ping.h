@@ -20,6 +20,7 @@
 #define FLAG_HELP		1 << 0
 #define FLAG_USAGE		1 << 1
 #define FLAG_VERBOSE	1 << 2
+#define FLAG_QUIET  	1 << 3
 
 #define ERR_INVALID_OPT	    1
 #define ERR_UNKNOWN_OPT	    2
