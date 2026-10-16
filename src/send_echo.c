@@ -1,11 +1,5 @@
 #include "ft_ping.h"
 
-#include <netinet/ip_icmp.h>
-#include <sys/socket.h>
-#include <sys/time.h>
-#include <stdint.h>
-#include <unistd.h>
-
 /*
 ** brief: Compute the Internet checksum (one's complement) over a buffer.
 **

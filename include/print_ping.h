@@ -3,6 +3,8 @@
 
 #include "struct_ping.h"
 
+#include <sys/socket.h>
+#include <sys/time.h>
 #include <sys/types.h>
 
 void	print_start(const t_ping *ping);

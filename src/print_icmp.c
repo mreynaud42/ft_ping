@@ -1,7 +1,5 @@
 #include "ft_ping.h"
 
-#include <stdio.h>
-
 /*
 ** brief: Print the outer ICMP error line (bytes from src and message).
 **

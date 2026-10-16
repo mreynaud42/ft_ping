@@ -1,10 +1,5 @@
 #include "ft_ping.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-
 /*
 ** brief: Open a raw ICMP socket and run the send/recv ping loop.
 **

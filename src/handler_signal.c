@@ -1,7 +1,5 @@
 #include "ft_ping.h"
 
-#include <string.h>
-
 int volatile	stop = 0;
 
 /*

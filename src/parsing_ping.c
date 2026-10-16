@@ -1,7 +1,5 @@
 #include "ft_ping.h"
 
-#include <stdio.h>
-
 /*
 ** brief: Print a short usage line and a help hint.
 **

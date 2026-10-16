@@ -1,11 +1,5 @@
 #include "ft_ping.h"
 
-#include <netinet/ip.h>
-#include <netinet/ip_icmp.h>
-#include <sys/socket.h>
-#include <sys/time.h>
-#include <stdint.h>
-
 extern int volatile stop;
 
 /*

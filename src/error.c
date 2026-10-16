@@ -1,7 +1,6 @@
 #include "ft_ping.h"
 
 #include <stdarg.h>
-#include <stdio.h>
 
 /*
 ** brief: Print a ping error message prefixed with "ping: " and a help hint.

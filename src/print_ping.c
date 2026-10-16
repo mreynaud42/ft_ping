@@ -1,7 +1,6 @@
 #include "ft_ping.h"
 
 #include <math.h>
-#include <stdio.h>
 
 /*
 ** brief: Print the opening PING line (host, address, payload size).

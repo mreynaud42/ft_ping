@@ -4,6 +4,9 @@
 #include "struct_ping.h"
 #include "print_ping.h"
 
+#include <string.h>
+#include <stdio.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <signal.h>
 #include <errno.h>

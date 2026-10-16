@@ -1,7 +1,5 @@
 #include "ft_ping.h"
 
-#include <string.h>
-
 typedef struct s_opt_def
 {
 	const char		*long_name;
