@@ -103,14 +103,14 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packe
 **
 ** @return 0 on success, -1 on timeout / error / no matching reply.
 */
-int	recv_echo_reply(t_packet *packet, uint16_t seq, int flags)
+int	recv_echo_reply(t_packet *packet, uint16_t seq, t_opts *opts)
 {
 	unsigned char	buf[IP_MAXPACKET];
 	ssize_t			n;
 
 	if (!packet || packet->fd < 0)
 		return (-1);
-	if (set_recv_timeout(packet->fd, 1) < 0)
+	if (set_recv_timeout(packet->fd, opts->interval) < 0)
 		return (-1);
 	while (!stop)
 	{
@@ -121,7 +121,7 @@ int	recv_echo_reply(t_packet *packet, uint16_t seq, int flags)
 				return (-2);
 			return (-1);
 		}
-		if (parse_echo_reply(buf, n, packet, seq, flags) == 0)
+		if (parse_echo_reply(buf, n, packet, seq, opts->flags) == 0)
 			return (0);
 	}
 	return (-1);

@@ -19,6 +19,7 @@ typedef struct s_ping_opts
 	unsigned int	count;
 	unsigned int	interval;
 	unsigned int	ttl;
+	unsigned int	linger;
 }	t_opts;
 
 typedef struct s_host

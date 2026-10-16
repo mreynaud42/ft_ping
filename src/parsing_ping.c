@@ -35,6 +35,7 @@ void print_help()
 static void	init_opts(t_opts *opts)
 {
 	opts->interval = 1;
+	opts->linger = 10;
 	opts->ttl = 255;
 }
 

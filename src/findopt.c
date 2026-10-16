@@ -14,6 +14,7 @@ static const t_opt_def	opt_defs[] = {
 	{"count", 'c', 0},
 	{"interval", 'i', 0},
 	{"ttl", 0, 0},
+	{"linger", 'W', 0},
 	{"quiet", 'q', FLAG_QUIET},
 };
 
@@ -22,7 +23,7 @@ static int	set_opts(unsigned int i, const char *arg, t_opts *opts)
 	char	*endptr;
 	long	n;
 
-	if (i < 3 || i > 5)
+	if (i < 3 || i > 6)
 		return 0;
 	
 	n = strtol(arg, &endptr, 10);
@@ -47,6 +48,8 @@ static int	set_opts(unsigned int i, const char *arg, t_opts *opts)
 		opts->interval = n;
 	else if (i == 5)
 		opts->ttl = n;
+	else if (i == 6)
+		opts->linger = n;
 	
 	return 0;
 }

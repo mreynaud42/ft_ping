@@ -31,7 +31,9 @@ static int ft_ping(t_ping *ping)
 			return (EXIT_FAILURE);
 		}
 		ping->stats.nb_packet++;
-		status = recv_echo_reply(&ping->packet, seq, ping->opts.flags);
+		if (ping->stats.nb_packet == ping->opts.count)
+			ping->opts.interval += ping->opts.linger;
+		status = recv_echo_reply(&ping->packet, seq, &ping->opts);
 		if (status < 0)
 		{
 			ping->stats.nb_packet_not_recv++;
