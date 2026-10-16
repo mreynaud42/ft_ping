@@ -24,12 +24,17 @@ void print_help()
 	printf("\n");
 	printf("Options controlling ICMP request types:\n");
 	printf("\n");
-	printf("Options valid for --echo requests:\n");
-	printf("\t-?, --help \t give this help list\n");
-	printf("\t    --usage \t give a short usage message\n");
-	printf("\n");
 	printf("Options valid for all request types:\n");
-	printf("\t-v, --verbose \t verbose output\n");
+	printf("\t-c, --count N \t\t stop after sending N packets\n");
+	printf("\t-i, --interval N \t wait N seconds between sending each packet\n");
+	printf("\t    --ttl N \t\t specify N as time-to-live\n");
+	printf("\t-v, --verbose \t\t verbose output\n");
+	printf("\t-W, --linger N \t\t N of seconds to wait for response\n");
+	printf("\n");
+	printf("Options valid for echo requests:\n");
+	printf("\t-q, --quiet \t\t quiet output\n");
+	printf("\t-?, --help \t\t give this help list\n");
+	printf("\t    --usage \t\t give a short usage message\n");
 }
 
 static void	init_opts(t_opts *opts)
