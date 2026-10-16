@@ -44,6 +44,14 @@ static const t_icmp_info icmp_info[] = {
 	{NR_ICMP_TYPES, 0, "NR_ICMP_TYPES"},
 };
 
+/*
+** brief: Look up a human-readable ICMP type/code message.
+**
+** @param type  ICMP type.
+** @param code  ICMP code.
+**
+** @return Matching string from icmp_info, or "Unknown ICMP message".
+*/
 const char *icmp_get_message(uint8_t type, uint8_t code)
 {
 	for (size_t i = 0; i < sizeof(icmp_info); ++i)

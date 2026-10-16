@@ -37,6 +37,15 @@ void print_help()
 	printf("\t    --usage \t\t give a short usage message\n");
 }
 
+/*
+** brief: Set default option values on t_opts.
+**
+** interval = 1s, linger = 10s, ttl = 255.
+**
+** @param opts  Options structure to initialize (must be non-NULL).
+**
+** @return void
+*/
 static void	init_opts(t_opts *opts)
 {
 	opts->interval = 1;

@@ -18,6 +18,18 @@ static const t_opt_def	opt_defs[] = {
 	{"quiet", 'q', FLAG_QUIET},
 };
 
+/*
+** brief: Parse a numeric option value and store it in t_opts.
+**
+** No-op if i is not a valued option index (count, interval, ttl, linger).
+** Otherwise parses arg as an integer in 1..255 and advances opts->index.
+**
+** @param i     Index into opt_defs (3..6 are valued options).
+** @param arg   Numeric argument string to parse.
+** @param opts  Options structure updated on success or error.
+**
+** @return 0 on success or skip, 1 if the value is invalid or out of range.
+*/
 static int	set_opts(unsigned int i, const char *arg, t_opts *opts)
 {
 	char	*endptr;
@@ -55,12 +67,15 @@ static int	set_opts(unsigned int i, const char *arg, t_opts *opts)
 }
 
 /*
-** brief: Match a long option name and set the corresponding flag bit.
+** brief: Match argv[opts->index] as a long option and apply it.
 **
-** @param arg   Long option name without the leading "--".
+** Sets the matching flag bit, then set_opts() for valued options
+** (--count, --interval, --ttl, --linger).
+**
+** @param argv  Argument vector from main.
 ** @param opts  Options structure updated on match or error.
 **
-** @return 0 on match, -1 if the option is unrecognized (sets ERR_UNKNOWN_OPT).
+** @return 0 on match, -1 if unrecognized or the option value is invalid.
 */
 static int	match_long_opt(const char *argv[], t_opts *opts)
 {
@@ -82,12 +97,15 @@ static int	match_long_opt(const char *argv[], t_opts *opts)
 }
 
 /*
-** brief: Match one or more short option letters and set the flag bits.
+** brief: Match argv[opts->index] as a short-option cluster and apply it.
 **
-** @param arg   Short option cluster without the leading "-".
+** Sets each matching flag bit, then set_opts() for valued letters
+** (-c, -i, -W).
+**
+** @param argv  Argument vector from main.
 ** @param opts  Options structure updated on match or error.
 **
-** @return 0 on match, -1 if a letter is invalid (sets ERR_INVALID_OPT).
+** @return 0 on match, -1 if a letter is invalid or a value is invalid.
 */
 static int	match_short_opts(const char *argv[], t_opts *opts)
 {
@@ -125,9 +143,12 @@ static int	match_short_opts(const char *argv[], t_opts *opts)
 /*
 ** brief: Scan argv for short/long options and fill t_opts.
 **
+** Does not initialize defaults (see init_opts). Starts at opts->index,
+** records the last non-option operand in opts->host_i.
+**
 ** @param argc  Argument count from main.
 ** @param argv  Argument vector from main.
-** @param opts  Options structure to initialize and fill (must be non-NULL).
+** @param opts  Options structure to fill (must be non-NULL).
 **
 ** @return void
 */

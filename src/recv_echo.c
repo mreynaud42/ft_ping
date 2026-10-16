@@ -50,12 +50,15 @@ static double	calc_rtt_ms(const unsigned char *payload, size_t payload_len)
 /*
 ** brief: Parse one received datagram; accept only a matching Echo Reply.
 **
+** On match, fills packet->size, packet->ttl and packet->rtt. Other ICMP
+** types are ignored; with FLAG_VERBOSE they are dumped via print_icmp
+** (except ICMP_ECHO).
+**
 ** @param buf     Raw buffer (IP header + ICMP).
 ** @param n       Number of bytes received.
-** @param id      Expected ICMP identifier.
+** @param packet  Session packet (id in, size/ttl/rtt out).
 ** @param seq     Expected ICMP sequence number.
-** @param ttl     Out: IP TTL on match.
-** @param rtt_ms  Out: RTT in ms on match.
+** @param flags   Option flags (FLAG_VERBOSE).
 **
 ** @return 0 if this packet is our Echo Reply, -1 to ignore it.
 */
@@ -90,18 +93,17 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packe
 }
 
 /*
-** brief: Wait for a matching ICMP Echo Reply on fd.
+** brief: Wait for a matching ICMP Echo Reply on packet->fd.
 **
-** Sets SO_RCVTIMEO to 1s, then loops recvfrom until a reply with the given
-** id/seq is found, or the timeout fires. On success fills *rtt_ms and *ttl.
+** Sets SO_RCVTIMEO to opts->interval seconds, then loops recvfrom until a
+** reply with packet->id and seq is found, the timeout fires, or stop is set.
+** On success fills packet->size, packet->ttl and packet->rtt.
 **
-** @param fd   Raw ICMP socket.
-** @param id       Expected ICMP identifier.
-** @param seq      Expected ICMP sequence number.
-** @param rtt_ms   Out: round-trip time in milliseconds.
-** @param ttl      Out: IP TTL from the reply packet.
+** @param packet  Session packet (fd/id in, size/ttl/rtt out).
+** @param seq     Expected ICMP sequence number.
+** @param opts    Options (interval timeout, verbose flags).
 **
-** @return 0 on success, -1 on timeout / error / no matching reply.
+** @return 0 on match, -2 on timeout, -1 on error or stop.
 */
 int	recv_echo_reply(t_packet *packet, uint16_t seq, t_opts *opts)
 {

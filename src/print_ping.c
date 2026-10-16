@@ -1,6 +1,15 @@
 #include "ft_ping.h"
 #include <math.h>
 
+/*
+** brief: Print the opening PING line (host, address, payload size).
+**
+** With FLAG_VERBOSE, also prints the ICMP identifier in hex and decimal.
+**
+** @param ping  Session state (host, payload size, optional id).
+**
+** @return void
+*/
 void    print_start(const t_ping *ping)
 {
 	printf("PING %s (%s): ", ping->host.hostname, ping->host.ip_str);
@@ -10,6 +19,15 @@ void    print_start(const t_ping *ping)
     printf("\n");
 }
 
+/*
+** brief: Print one Echo Reply line (size, address, seq, ttl, rtt).
+**
+** @param packet   Reply packet (size, ttl, rtt).
+** @param seq      ICMP sequence number of the reply.
+** @param addrstr  Source address string of the reply.
+**
+** @return void
+*/
 void    print_request(const t_packet *packet, const uint16_t seq, const char *addrstr)
 {
     printf("%ld bytes from %s: ", packet->size, addrstr);
@@ -19,6 +37,17 @@ void    print_request(const t_packet *packet, const uint16_t seq, const char *ad
 
 }
 
+/*
+** brief: Print the final ping statistics for hostname.
+**
+** Shows packets transmitted/received, loss, and min/avg/max/stddev
+** when at least one reply was received.
+**
+** @param stats     Accumulated RTT and packet counts.
+** @param hostname  Target hostname printed in the header.
+**
+** @return void
+*/
 void    print_stats(const t_stats *stats, const char *hostname)
 {
     double  avg = stats->tsum / stats->nb_packet;

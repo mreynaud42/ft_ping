@@ -5,6 +5,16 @@
 
 extern int volatile stop;
 
+/*
+** brief: Open a raw ICMP socket and run the send/recv ping loop.
+**
+** Sends until opts.count is reached (or forever if 0) or stop is set.
+** Sleeps between packets using interval minus RTT; last wait uses linger.
+**
+** @param ping  Session state (opts, host, packet, stats).
+**
+** @return EXIT_SUCCESS on normal end, EXIT_FAILURE on socket/send/recv error.
+*/
 static int ft_ping(t_ping *ping)
 {
 	uint16_t	seq;
@@ -57,6 +67,14 @@ static int ft_ping(t_ping *ping)
 	return (EXIT_SUCCESS);
 }
 
+/*
+** brief: Parse arguments, resolve the host, run ping, then print stats.
+**
+** @param argc  Argument count from the environment.
+** @param argv  Argument vector from the environment.
+**
+** @return EXIT_SUCCESS on success or help/usage, EXIT_FAILURE otherwise.
+*/
 int main(const int argc, const char *argv[])
 {
 	t_ping	ping;

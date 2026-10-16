@@ -21,6 +21,14 @@ void print_error(const char *error, ...)
 	va_end(args);
 }
 
+/*
+** brief: Dispatch an error id to print_error with the matching message.
+**
+** @param id_error  ERR_* code from option parsing or host checks.
+** @param arg       Format argument for the message (may be NULL).
+**
+** @return void
+*/
 void	handler_error(int id_error, const char *arg)
 {
 	if (id_error == ERR_INVALID_OPT)

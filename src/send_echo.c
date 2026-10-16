@@ -36,14 +36,15 @@ static uint16_t	icmp_checksum(const void *data, size_t len)
 }
 
 /*
-** brief: Build and send one ICMP Echo Request to host->addr.
+** brief: Build and send one ICMP Echo Request using ping state.
 **
-** @param fd  Raw ICMP socket from open_icmp_socket.
-** @param host    Resolved host (uses host->addr for sendto).
-** @param id      ICMP identifier (typically getpid() & 0xFFFF).
-** @param seq     ICMP sequence number.
+** Sets IP_TTL from ping->opts.ttl, then sendto() on ping->packet.fd to
+** ping->host.addr. Uses ping->packet.id as the ICMP identifier.
 **
-** @return 0 on success, -1 on send failure.
+** @param ping  Session state (socket, id, dest addr, TTL).
+** @param seq   ICMP sequence number.
+**
+** @return 0 on success, -1 on TTL setsockopt or send failure.
 */
 int	send_echo_request(const t_ping *ping, uint16_t seq)
 {

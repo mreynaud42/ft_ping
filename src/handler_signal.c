@@ -2,12 +2,24 @@
 
 int volatile stop = 0;
 
+/*
+** brief: SIGINT handler: set the global stop flag.
+**
+** @param sig  Signal number (unused).
+**
+** @return void
+*/
 void    handle_sigint(int sig)
 {
     (void)sig;
     stop = 1;
 }
 
+/*
+** brief: Install handle_sigint as the SIGINT action.
+**
+** @return void
+*/
 void    init_signal()
 {
     struct sigaction sa;

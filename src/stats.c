@@ -1,6 +1,14 @@
 
 #include "ft_ping.h"
 
+/*
+** brief: Fold one RTT sample into running min/max/sum/sum-of-squares.
+**
+** @param stats  Statistics accumulator to update.
+** @param rtt    Round-trip time in milliseconds.
+**
+** @return void
+*/
 void calc_stats(t_stats *stats, double rtt)
 {
     if (stats->tmin == 0 || stats->tmin > rtt)

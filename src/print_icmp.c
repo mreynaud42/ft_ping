@@ -1,6 +1,14 @@
 
 #include "ft_ping.h"
 
+/*
+** brief: Print the outer ICMP error line (bytes from src and message).
+**
+** @param ip    Outer IP header of the received datagram.
+** @param icmp  Outer ICMP header (type/code for the message).
+**
+** @return void
+*/
 static void	print_icmp_reply(const struct iphdr *ip, const struct icmphdr *icmp)
 {
 	char src[INET_ADDRSTRLEN];
@@ -11,6 +19,13 @@ static void	print_icmp_reply(const struct iphdr *ip, const struct icmphdr *icmp)
 	printf(": %s\n", icmp_get_message(icmp->type, icmp->code));
 }
 
+/*
+** brief: Dump the inner IP header in hex and labeled fields.
+**
+** @param ip  Inner IP header copied from the ICMP error payload.
+**
+** @return void
+*/
 static void	print_iphdr(const struct iphdr *ip)
 {
 	char src[INET_ADDRSTRLEN];
@@ -43,6 +58,13 @@ static void	print_iphdr(const struct iphdr *ip)
 	printf("\n");
 }
 
+/*
+** brief: Print the inner ICMP header (type, code, size, id, seq).
+**
+** @param icmp  Inner ICMP header of the original echo request.
+**
+** @return void
+*/
 static void	print_icmphdr(const struct icmphdr *icmp)
 {
 	printf("ICMP:");
@@ -53,6 +75,18 @@ static void	print_icmphdr(const struct icmphdr *icmp)
 	printf(", seq 0x%04x\n", icmp->un.echo.sequence);
 }
 
+/*
+** brief: Print a verbose dump of an ICMP error datagram.
+**
+** Parses the outer IP/ICMP headers and the encapsulated original
+** IP/ICMP, then prints reply, IP dump, and ICMP fields. Silent if
+** the buffer is too short.
+**
+** @param buf  Raw received buffer (outer IP + ICMP + inner IP/ICMP).
+** @param n    Number of bytes in buf.
+**
+** @return void
+*/
 void	print_icmp(const unsigned char *buf, ssize_t n)
 {
 	const struct iphdr		*outer_ip;
