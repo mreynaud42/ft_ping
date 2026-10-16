@@ -1,10 +1,9 @@
-
 #include "ft_ping.h"
 
 typedef struct s_icmp_info
 {
-	u_int8_t	type;
-	u_int8_t	code;
+	uint8_t		type;
+	uint8_t		code;
 	const char	*msg;
 }	t_icmp_info;
 
@@ -52,12 +51,12 @@ static const t_icmp_info icmp_info[] = {
 **
 ** @return Matching string from icmp_info, or "Unknown ICMP message".
 */
-const char *icmp_get_message(uint8_t type, uint8_t code)
+const char	*icmp_get_message(uint8_t type, uint8_t code)
 {
 	for (size_t i = 0; i < sizeof(icmp_info); ++i)
 	{
 		if (icmp_info[i].type == type && icmp_info[i].code == code)
-			return icmp_info[i].msg;
+			return (icmp_info[i].msg);
 	}
-	return "Unknown ICMP message";
+	return ("Unknown ICMP message");
 }

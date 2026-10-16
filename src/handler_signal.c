@@ -1,6 +1,8 @@
 #include "ft_ping.h"
 
-int volatile stop = 0;
+#include <string.h>
+
+int volatile	stop = 0;
 
 /*
 ** brief: SIGINT handler: set the global stop flag.
@@ -9,10 +11,10 @@ int volatile stop = 0;
 **
 ** @return void
 */
-void    handle_sigint(int sig)
+static void	handle_sigint(int sig)
 {
-    (void)sig;
-    stop = 1;
+	(void)sig;
+	stop = 1;
 }
 
 /*
@@ -20,14 +22,13 @@ void    handle_sigint(int sig)
 **
 ** @return void
 */
-void    init_signal()
+void	init_signal(void)
 {
-    struct sigaction sa;
+	struct sigaction	sa;
 
-    bzero(&sa, sizeof(sa));
-    sa.sa_handler = handle_sigint;
-    sigemptyset(&sa.sa_mask);
-    sa.sa_flags = 0;
-    sigaction(SIGINT, &sa, NULL);
+	bzero(&sa, sizeof(sa));
+	sa.sa_handler = handle_sigint;
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = 0;
+	sigaction(SIGINT, &sa, NULL);
 }
-

@@ -1,5 +1,7 @@
-
 #include "ft_ping.h"
+
+#include <stdarg.h>
+#include <stdio.h>
 
 /*
 ** brief: Print a ping error message prefixed with "ping: " and a help hint.
@@ -9,9 +11,9 @@
 **
 ** @return void
 */
-void print_error(const char *error, ...)
+void	print_error(const char *error, ...)
 {
-	va_list args;
+	va_list	args;
 
 	va_start(args, error);
 	fprintf(stderr, "ping: ");

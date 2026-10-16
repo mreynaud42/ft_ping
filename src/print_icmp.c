@@ -1,5 +1,6 @@
-
 #include "ft_ping.h"
+
+#include <stdio.h>
 
 /*
 ** brief: Print the outer ICMP error line (bytes from src and message).
@@ -11,7 +12,7 @@
 */
 static void	print_icmp_reply(const struct iphdr *ip, const struct icmphdr *icmp)
 {
-	char src[INET_ADDRSTRLEN];
+	char	src[INET_ADDRSTRLEN];
 
 	inet_ntop(AF_INET, &ip->saddr, src, sizeof(src));
 
@@ -28,17 +29,17 @@ static void	print_icmp_reply(const struct iphdr *ip, const struct icmphdr *icmp)
 */
 static void	print_iphdr(const struct iphdr *ip)
 {
-	char src[INET_ADDRSTRLEN];
-	char dst[INET_ADDRSTRLEN];
+	char	src[INET_ADDRSTRLEN];
+	char	dst[INET_ADDRSTRLEN];
 
 	inet_ntop(AF_INET, &ip->saddr, src, sizeof(src));
 	inet_ntop(AF_INET, &ip->daddr, dst, sizeof(dst));
 
 	printf("IP Hdr Dump:\n ");
-	for (size_t i = 0; i < ip->ihl*2; ++i)
+	for (size_t i = 0; i < ip->ihl * 2; ++i)
 		printf("%04x ", ntohs(*((uint16_t *)ip + i)));
 	printf("\n");
-	
+
 	printf("Vr HL TOS  Len   ID Flg  off TTL Pro  cks      Src	Dst	Data\n");
 	printf(" %1x", ip->version);							// Vr
 	printf("  %1x", ip->ihl);								// HL
@@ -53,7 +54,7 @@ static void	print_iphdr(const struct iphdr *ip)
 	printf(" %s", src);										// Src
 	printf(" %s ", dst);									// Dst
 
-	for (size_t i = sizeof(struct iphdr); i < ip->ihl*2; ++i)
+	for (size_t i = sizeof(struct iphdr); i < ip->ihl * 2; ++i)
 		printf("%04x ", ntohs(*((uint16_t *)ip + i)));		// Data
 	printf("\n");
 }
@@ -110,17 +111,19 @@ void	print_icmp(const unsigned char *buf, ssize_t n)
 
 	inner_buf = buf + outer_hlen + sizeof(struct icmphdr);
 
-	if (n < (ssize_t)(outer_hlen + sizeof(struct icmphdr) + sizeof(struct iphdr)))
+	if (n < (ssize_t)(outer_hlen + sizeof(struct icmphdr)
+		+ sizeof(struct iphdr)))
 		return ;
 
 	inner_ip = (const struct iphdr *)inner_buf;
 	inner_hlen = (size_t)inner_ip->ihl * 4;
 
-	if (n < (ssize_t)(outer_hlen + sizeof(struct icmphdr) + inner_hlen + sizeof(struct icmphdr)))
+	if (n < (ssize_t)(outer_hlen + sizeof(struct icmphdr)
+		+ inner_hlen + sizeof(struct icmphdr)))
 		return ;
 
 	inner_icmp = (const struct icmphdr *)(inner_buf + inner_hlen);
-	
+
 	print_icmp_reply(outer_ip, outer_icmp);
 	print_iphdr(inner_ip);
 	print_icmphdr(inner_icmp);

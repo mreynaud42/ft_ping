@@ -1,4 +1,3 @@
-
 #ifndef STRUCT_PING_H
 # define STRUCT_PING_H
 

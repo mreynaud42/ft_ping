@@ -1,9 +1,9 @@
 #include "ft_ping.h"
 
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
-
-extern int volatile stop;
 
 /*
 ** brief: Open a raw ICMP socket and run the send/recv ping loop.
@@ -15,7 +15,7 @@ extern int volatile stop;
 **
 ** @return EXIT_SUCCESS on normal end, EXIT_FAILURE on socket/send/recv error.
 */
-static int ft_ping(t_ping *ping)
+static int	ft_ping(t_ping *ping)
 {
 	uint16_t	seq;
 	int			status;
@@ -31,8 +31,9 @@ static int ft_ping(t_ping *ping)
 	print_start(ping);
 
 	init_signal();
-	
-	while ((!ping->opts.count || ping->stats.nb_packet < ping->opts.count) && stop == 0)
+
+	while ((!ping->opts.count || ping->stats.nb_packet < ping->opts.count)
+		&& stop == 0)
 	{
 		seq = (uint16_t)ping->stats.nb_packet;
 		if (send_echo_request(ping, seq) < 0)
@@ -62,7 +63,7 @@ static int ft_ping(t_ping *ping)
 		time_sleep = (double)ping->opts.interval * 1000 - ping->packet.rtt;
 		if (time_sleep > 0 && ping->stats.nb_packet != ping->opts.count)
 			usleep(time_sleep * 1000);
-	} 
+	}
 	close(ping->packet.fd);
 	return (EXIT_SUCCESS);
 }
@@ -75,7 +76,7 @@ static int ft_ping(t_ping *ping)
 **
 ** @return EXIT_SUCCESS on success or help/usage, EXIT_FAILURE otherwise.
 */
-int main(const int argc, const char *argv[])
+int	main(const int argc, const char *argv[])
 {
 	t_ping	ping;
 

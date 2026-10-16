@@ -1,12 +1,13 @@
-#include <stdarg.h>
 #include "ft_ping.h"
+
+#include <stdio.h>
 
 /*
 ** brief: Print a short usage line and a help hint.
 **
 ** @return void
 */
-void print_usage()
+static void	print_usage(void)
 {
 	printf("Usage: ping [-v?] [--verbose] [--help] [--usage] HOST ...\n");
 	printf("Try 'ping --help' or 'ping -?' for more information.\n");
@@ -17,7 +18,7 @@ void print_usage()
 **
 ** @return void
 */
-void print_help()
+static void	print_help(void)
 {
 	printf("Usage: ping [OPTION...] HOST ...\n");
 	printf("Send ICMP ECHO_REQUEST packets to network hosts.\n");
@@ -53,7 +54,6 @@ static void	init_opts(t_opts *opts)
 	opts->ttl = 255;
 }
 
-
 /*
 ** brief: Parse CLI arguments and validate that a host operand is present.
 **
@@ -63,7 +63,7 @@ static void	init_opts(t_opts *opts)
 **
 ** @return 0 on success, -1 on missing host, bad option, help, or usage.
 */
-int parsing_ping(const int argc, const char *argv[], t_opts *opts)
+int	parsing_ping(const int argc, const char *argv[], t_opts *opts)
 {
 	if (argc < 2)
 	{
@@ -77,23 +77,23 @@ int parsing_ping(const int argc, const char *argv[], t_opts *opts)
 	if (opts->error)
 	{
 		handler_error(opts->error, opts->bad_opt);
-		return -1;
+		return (-1);
 	}
 
 	if (opts->flags & FLAG_HELP)
 	{
 		print_help();
-		return -1;
+		return (-1);
 	}
 	else if (opts->flags & FLAG_USAGE)
 	{
 		print_usage();
-		return -1;
+		return (-1);
 	}
 	else if (opts->host_i >= argc)
 	{
 		handler_error(ERR_MISS_HOST, NULL);
-		return -1;
+		return (-1);
 	}
-	return 0;
+	return (0);
 }
