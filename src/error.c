@@ -14,10 +14,10 @@ void print_error(const char *error, ...)
 	va_list args;
 
 	va_start(args, error);
-	printf("ping: ");
-	printf(error, va_arg(args, const char *));
-	printf("\n");
-	printf("Try 'ping --help' or 'ping -?' for more information.\n");
+	dprintf(stderr, "ping: ");
+	dprintf(stderr, error, va_arg(args, const char *));
+	dprintf(stderr, "\n");
+	dprintf(stderr, "Try 'ping --help' or 'ping -?' for more information.\n");
 	va_end(args);
 }
 
