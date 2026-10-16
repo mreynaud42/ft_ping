@@ -9,6 +9,7 @@ static int ft_ping(t_ping *ping)
 {
 	uint16_t	seq;
 	int			status;
+	double		time_sleep;
 
 	ping->packet.id = getpid() & 0xFFFF;
 	ping->packet.fd = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
@@ -48,8 +49,9 @@ static int ft_ping(t_ping *ping)
 		if (!(ping->opts.flags & FLAG_QUIET))
 			print_request(&ping->packet, seq, ping->host.ip_str);
 		calc_stats(&ping->stats, ping->packet.rtt);
-		if (ping->stats.nb_packet != ping->opts.count)
-			sleep(ping->opts.interval);
+		time_sleep = (double)ping->opts.interval * 1000 - ping->packet.rtt;
+		if (time_sleep > 0 && ping->stats.nb_packet != ping->opts.count)
+			usleep(time_sleep * 1000);
 	} 
 	close(ping->packet.fd);
 	return (EXIT_SUCCESS);
