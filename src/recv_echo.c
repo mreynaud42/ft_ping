@@ -1,4 +1,5 @@
 #include "ft_ping.h"
+#include <time.h>
 
 extern int volatile stop;
 
@@ -64,12 +65,12 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packe
 	size_t					icmp_off;
 
 	if ((size_t)n < sizeof(struct iphdr))
-		return (-1);
+		return -1;
 	ip = (const struct iphdr *)buf;
 	ip_hlen = (size_t)ip->ihl * 4;
 	if (ip_hlen < sizeof(struct iphdr) || \
 			(size_t)n < ip_hlen + sizeof(struct icmphdr))
-		return (-1);
+		return -1;
 	icmp = (const struct icmphdr *)(buf + ip_hlen);
 	if (icmp->type != ICMP_ECHOREPLY)
 	{
@@ -78,12 +79,12 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packe
 		return (-1);
 	}
 	if (icmp->un.echo.id != packet->id || icmp->un.echo.sequence != seq)
-		return (-1);
+		return -1;
 	packet->size = n - ip_hlen;
 	packet->ttl = ip->ttl;
 	icmp_off = ip_hlen + sizeof(struct icmphdr);
 	packet->rtt = calc_rtt_ms(buf + icmp_off, (size_t)n - icmp_off);
-	return (0);
+	return 0;
 }
 
 /*
@@ -103,22 +104,30 @@ int	recv_echo_reply(t_packet *packet, uint16_t seq, t_opts *opts)
 {
 	unsigned char	buf[IP_MAXPACKET];
 	ssize_t			n;
+	double			timeout;
+	struct timespec	start;
+	struct timespec	now;
 
 	if (!packet || packet->fd < 0)
 		return (-1);
-	if (set_recv_timeout(packet->fd, opts->interval) < 0)
-		return (-1);
+	clock_gettime(CLOCK_MONOTONIC, &start);
 	while (!stop)
 	{
+		clock_gettime(CLOCK_MONOTONIC, &now);
+		timeout = opts->interval - (now.tv_sec - start.tv_sec);
+		if (timeout <= 0)
+			return -2;
+		if (set_recv_timeout(packet->fd, timeout) < 0)
+			return -1;
 		n = recvfrom(packet->fd, buf, sizeof(buf), 0, NULL, NULL);
 		if (n < 0)
 		{
 			if (errno == EAGAIN || errno == EWOULDBLOCK)
-				return (-2);
-			return (-1);
+				return -2;
+			return -1;
 		}
 		if (parse_echo_reply(buf, n, packet, seq, opts->flags) == 0)
-			return (0);
+			return 0;
 	}
-	return (-1);
+	return -1;
 }
