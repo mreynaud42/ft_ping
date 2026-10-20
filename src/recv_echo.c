@@ -57,7 +57,7 @@ static double	calc_rtt_ms(const unsigned char *payload, size_t payload_len)
 **
 ** @return 0 if this packet is our Echo Reply, -1 to ignore it.
 */
-static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packet, uint16_t seq, int flags)
+static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_ping *ping, uint16_t seq)
 {
 	const struct iphdr		*ip;
 	const struct icmphdr	*icmp;
@@ -74,16 +74,20 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packe
 	icmp = (const struct icmphdr *)(buf + ip_hlen);
 	if (icmp->type != ICMP_ECHOREPLY)
 	{
-		if (flags & FLAG_VERBOSE && icmp->type != ICMP_ECHO)
-			print_icmp(buf, n);
-		return (-1);
-	}
-	if (icmp->un.echo.id != packet->id || icmp->un.echo.sequence != seq)
+		if (icmp->type != ICMP_ECHO)
+			return print_icmp(buf, n, ping);
 		return -1;
-	packet->size = n - ip_hlen;
-	packet->ttl = ip->ttl;
+	}
+	if (icmp->un.echo.id != ping->packet.id)
+		return -1;
+	ping->packet.size = n - ip_hlen;
+	ping->packet.ttl = ip->ttl;
 	icmp_off = ip_hlen + sizeof(struct icmphdr);
-	packet->rtt = calc_rtt_ms(buf + icmp_off, (size_t)n - icmp_off);
+	ping->packet.rtt = calc_rtt_ms(buf + icmp_off, (size_t)n - icmp_off);
+	if (!(ping->opts.flags & FLAG_QUIET))
+		print_request(&ping->packet, seq, ping->host.ip_str);
+	calc_stats(&ping->stats, ping->packet.rtt);
+	ping->stats.nb_packet_recv++;
 	return 0;
 }
 
@@ -100,7 +104,7 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_packet *packe
 **
 ** @return 0 on match, -2 on timeout, -1 on error or stop.
 */
-int	recv_echo_reply(t_packet *packet, uint16_t seq, t_opts *opts)
+int	recv_echo_reply(t_ping *ping, uint16_t seq)
 {
 	unsigned char	buf[IP_MAXPACKET];
 	ssize_t			n;
@@ -108,25 +112,25 @@ int	recv_echo_reply(t_packet *packet, uint16_t seq, t_opts *opts)
 	struct timespec	start;
 	struct timespec	now;
 
-	if (!packet || packet->fd < 0)
+	if (!ping || ping->packet.fd < 0)
 		return (-1);
 	clock_gettime(CLOCK_MONOTONIC, &start);
 	while (!stop)
 	{
 		clock_gettime(CLOCK_MONOTONIC, &now);
-		timeout = opts->interval - (now.tv_sec - start.tv_sec);
+		timeout = ping->opts.interval - (now.tv_sec - start.tv_sec);
 		if (timeout <= 0)
 			return -2;
-		if (set_recv_timeout(packet->fd, timeout) < 0)
+		if (set_recv_timeout(ping->packet.fd, timeout) < 0)
 			return -1;
-		n = recvfrom(packet->fd, buf, sizeof(buf), 0, NULL, NULL);
+		n = recvfrom(ping->packet.fd, buf, sizeof(buf), 0, NULL, NULL);
 		if (n < 0)
 		{
 			if (errno == EAGAIN || errno == EWOULDBLOCK)
 				return -2;
 			return -1;
 		}
-		if (parse_echo_reply(buf, n, packet, seq, opts->flags) == 0)
+		if (parse_echo_reply(buf, n, ping, seq) == 0)
 			return 0;
 	}
 	return -1;

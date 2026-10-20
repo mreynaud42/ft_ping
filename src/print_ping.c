@@ -54,21 +54,21 @@ void	print_stats(const t_stats *stats, const char *hostname)
 	double	avg;
 	double	stddev;
 	double	packet_loss;
-	size_t	nb_packet_recv;
+	double	nb_packet_not_recv;
 
-	nb_packet_recv = stats->nb_packet - stats->nb_packet_not_recv;
+	nb_packet_not_recv = stats->nb_packet - stats->nb_packet_recv;
 	packet_loss = 0;
 	if (stats->nb_packet != 0)
-		packet_loss = (double)stats->nb_packet_not_recv
+		packet_loss = nb_packet_not_recv
 			/ stats->nb_packet * 100;
 	printf("--- %s ping statistics ---\n", hostname);
 	printf("%ld packets transmitted, ", stats->nb_packet);
-	printf("%ld packets received, ", nb_packet_recv);
+	printf("%ld packets received, ", stats->nb_packet_recv);
 	printf("%.0f%% packet loss\n", packet_loss);
-	if (nb_packet_recv != 0)
+	if (stats->nb_packet_recv != 0)
 	{
-		avg = stats->tsum / nb_packet_recv;
-		stddev = sqrt(stats->tsumsq / nb_packet_recv - avg * avg);
+		avg = stats->tsum / stats->nb_packet_recv;
+		stddev = sqrt(stats->tsumsq / stats->nb_packet_recv - avg * avg);
 		printf("round-trip min/avg/max/stddev = %.3f/%.3f/%.3f/%.3f ms\n",
 			stats->tmin, avg, stats->tmax, stddev);
 	}

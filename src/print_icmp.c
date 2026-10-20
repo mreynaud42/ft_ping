@@ -86,7 +86,7 @@ static void	print_icmphdr(const struct icmphdr *icmp)
 **
 ** @return void
 */
-void	print_icmp(const unsigned char *buf, ssize_t n)
+int	print_icmp(const unsigned char *buf, ssize_t n, t_ping *ping)
 {
 	const struct iphdr		*outer_ip;
 	const struct icmphdr	*outer_icmp;
@@ -97,13 +97,13 @@ void	print_icmp(const unsigned char *buf, ssize_t n)
 	const unsigned char		*inner_buf;
 
 	if (n < (ssize_t)sizeof(struct iphdr))
-		return ;
+		return -1;
 
 	outer_ip = (const struct iphdr *)buf;
 	outer_hlen = (size_t)outer_ip->ihl * 4;
 
 	if (n < (ssize_t)(outer_hlen + sizeof(struct icmphdr)))
-		return ;
+		return -1;
 
 	outer_icmp = (const struct icmphdr *)(buf + outer_hlen);
 
@@ -111,18 +111,23 @@ void	print_icmp(const unsigned char *buf, ssize_t n)
 
 	if (n < (ssize_t)(outer_hlen + sizeof(struct icmphdr)
 		+ sizeof(struct iphdr)))
-		return ;
+		return -1;
 
 	inner_ip = (const struct iphdr *)inner_buf;
 	inner_hlen = (size_t)inner_ip->ihl * 4;
 
 	if (n < (ssize_t)(outer_hlen + sizeof(struct icmphdr)
 		+ inner_hlen + sizeof(struct icmphdr)))
-		return ;
+		return -1;
 
 	inner_icmp = (const struct icmphdr *)(inner_buf + inner_hlen);
-
+	if (inner_icmp->un.echo.id != ping->packet.id)
+		return -1;
 	print_icmp_reply(outer_ip, outer_icmp);
-	print_iphdr(inner_ip);
-	print_icmphdr(inner_icmp);
+	if (ping->opts.flags & FLAG_VERBOSE)
+	{
+		print_iphdr(inner_ip);
+		print_icmphdr(inner_icmp);
+	}
+	return 0;
 }

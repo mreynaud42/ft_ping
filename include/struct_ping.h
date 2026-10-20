@@ -40,7 +40,7 @@ typedef struct s_packet
 typedef struct s_stats
 {
 	size_t	nb_packet;
-	size_t	nb_packet_not_recv;
+	size_t	nb_packet_recv;
 	double	tmin;
 	double	tmax;
 	double	tsum;

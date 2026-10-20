@@ -40,10 +40,9 @@ static int	ft_ping(t_ping *ping)
 		ping->stats.nb_packet++;
 		if (ping->stats.nb_packet == ping->opts.count)
 			ping->opts.interval += ping->opts.linger;
-		status = recv_echo_reply(&ping->packet, seq, &ping->opts);
+		status = recv_echo_reply(ping, seq);
 		if (status < 0)
 		{
-			ping->stats.nb_packet_not_recv++;
 			if (stop)
 				break ;
 			else if (status == -2)
@@ -52,9 +51,6 @@ static int	ft_ping(t_ping *ping)
 			close(ping->packet.fd);
 			return (EXIT_FAILURE);
 		}
-		if (!(ping->opts.flags & FLAG_QUIET))
-			print_request(&ping->packet, seq, ping->host.ip_str);
-		calc_stats(&ping->stats, ping->packet.rtt);
 		time_sleep = (double)ping->opts.interval * 1000 - ping->packet.rtt;
 		if (time_sleep > 0 && ping->stats.nb_packet != ping->opts.count)
 			usleep(time_sleep * 1000);
