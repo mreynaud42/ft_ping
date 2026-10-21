@@ -69,7 +69,7 @@ static void	print_icmphdr(const struct icmphdr *icmp)
 	printf("ICMP:");
 	printf(" type %d", icmp->type);
 	printf(", code %d", icmp->code);
-	printf(", size %ld", sizeof(icmp));
+	printf(", size %ld", sizeof(icmp) * 8);
 	printf(", id 0x%04x", icmp->un.echo.id);
 	printf(", seq 0x%04x\n", icmp->un.echo.sequence);
 }
@@ -123,11 +123,14 @@ int	print_icmp(const unsigned char *buf, ssize_t n, t_ping *ping)
 	inner_icmp = (const struct icmphdr *)(inner_buf + inner_hlen);
 	if (inner_icmp->un.echo.id != ping->packet.id)
 		return -1;
+	ping->stats.nb_packet_icmp++;
 	print_icmp_reply(outer_ip, outer_icmp);
 	if (ping->opts.flags & FLAG_VERBOSE)
 	{
 		print_iphdr(inner_ip);
 		print_icmphdr(inner_icmp);
 	}
+	if (outer_icmp->type == ICMP_DEST_UNREACH)
+		return -1;
 	return 0;
 }

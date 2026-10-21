@@ -113,10 +113,12 @@ int	recv_echo_reply(t_ping *ping, uint16_t seq)
 	struct timespec	now;
 
 	if (!ping || ping->packet.fd < 0)
-		return (-1);
+		return -1;
 	clock_gettime(CLOCK_MONOTONIC, &start);
 	while (!stop)
 	{
+		if (ping->stats.nb_packet_recv + ping->stats.nb_packet_icmp == ping->stats.nb_packet)
+			break;
 		clock_gettime(CLOCK_MONOTONIC, &now);
 		timeout = ping->opts.interval - (now.tv_sec - start.tv_sec);
 		if (timeout <= 0)
@@ -133,5 +135,7 @@ int	recv_echo_reply(t_ping *ping, uint16_t seq)
 		if (parse_echo_reply(buf, n, ping, seq) == 0)
 			return 0;
 	}
-	return -1;
+	if (stop)
+		return -1;
+	return -2;
 }
