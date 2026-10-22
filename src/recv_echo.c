@@ -43,19 +43,21 @@ static double	calc_rtt_ms(const unsigned char *payload, size_t payload_len)
 }
 
 /*
-** brief: Parse one received datagram; accept only a matching Echo Reply.
+** brief: Parse a received IP datagram and process its ICMP message.
 **
-** On match, fills packet->size, packet->ttl and packet->rtt. Other ICMP
-** types are ignored; with FLAG_VERBOSE they are dumped via print_icmp
-** (except ICMP_ECHO).
+** Validates the IP and ICMP headers. For a matching Echo Reply,
+** updates the packet size, TTL and RTT, prints the reply unless quiet
+** mode is enabled, and updates the ping statistics. Other ICMP
+** messages are passed to print_icmp(), except ICMP_ECHO messages.
 **
-** @param buf     Raw buffer (IP header + ICMP).
-** @param n       Number of bytes received.
-** @param packet  Session packet (id in, size/ttl/rtt out).
-** @param seq     Expected ICMP sequence number.
-** @param flags   Option flags (FLAG_VERBOSE).
+** @param buf   Raw received buffer.
+** @param n     Number of bytes received.
+** @param ping  Ping session containing packet, options, host and stats.
+** @param seq   Expected ICMP sequence number.
 **
-** @return 0 if this packet is our Echo Reply, -1 to ignore it.
+** @return 0 if a matching Echo Reply is processed, otherwise the
+**         return value from print_icmp() for other ICMP messages,
+**         or -1 if the packet is ignored.ply, -1 to ignore it.
 */
 static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_ping *ping, uint16_t seq)
 {
@@ -92,17 +94,21 @@ static int	parse_echo_reply(const unsigned char *buf, ssize_t n, t_ping *ping, u
 }
 
 /*
-** brief: Wait for a matching ICMP Echo Reply on packet->fd.
+** brief: Receive an ICMP Echo Reply or other ICMP message.
 **
-** Sets SO_RCVTIMEO to opts->interval seconds, then loops recvfrom until a
-** reply with packet->id and seq is found, the timeout fires, or stop is set.
-** On success fills packet->size, packet->ttl and packet->rtt.
+** Waits for a reply until the timeout expires, or until the expected
+** number of packets have been received. If an Echo Reply is received,
+** the packet size, TTL and RTT are updated, the reply is printed
+** unless quiet mode is enabled, and the ping statistics are updated.
+** Other ICMP messages are passed to print_icmp(), except ICMP_ECHO
+** messages. If the timeout expires, -2 is returned. If the socket
+** is closed or an error occurs, -1 is returned.
 **
-** @param packet  Session packet (fd/id in, size/ttl/rtt out).
-** @param seq     Expected ICMP sequence number.
-** @param opts    Options (interval timeout, verbose flags).
+** @param ping  Ping session containing packet, options, host and stats.
+** @param seq   Expected ICMP sequence number.
 **
-** @return 0 on match, -2 on timeout, -1 on error or stop.
+** @return 0 if a matching Echo Reply is processed, -2 if the timeout
+**         expires, or -1 if the socket is closed or an error occurs.
 */
 int	recv_echo_reply(t_ping *ping, uint16_t seq)
 {
